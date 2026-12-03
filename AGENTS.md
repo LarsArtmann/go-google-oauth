@@ -1,0 +1,109 @@
+# AGENTS.md
+
+Concise, enduring context for every AI session working in `go-google-oauth`.
+Each statement here is mirrored by a test or by the code it names; when they
+disagree, the code wins and this file is corrected in the same change.
+
+## What This Is
+
+A two-package Go **library** (not an app). Package `googleoauth` (module root)
+turns a Google Cloud Console credentials file into working OAuth grants: a
+sign-in flow with PKCE, loopback or pasted-redirect completion, and a grant
+that renews itself and persists every refreshed token back to disk. Package
+`googletest` beside it is a fake Google token endpoint for tests. Module
+`github.com/larsartmann/go-google-oauth`, Go 1.27, public, MIT, flat layout
+(no `internal/`, no `pkg/`).
+
+## Consumers
+
+InboxClean, pim-sync, and crm. The extraction decision is recorded in ADR-031
+of the InboxClean repo, `docs/adr/031-google-oauth-grant-sdk-extraction.md`.
+
+## Commands
+
+```bash
+go test -race -count=1 ./...
+go vet ./...
+golangci-lint run ./...
+go test -count=1 ./... -coverprofile=/var/tmp/goo-cover.out -covermode=atomic && go tool cover -func=/var/tmp/goo-cover.out | tail -1  # coverage; floor 90%
+/home/lars/.nix-profile/bin/dprint check .  # markdown format gate (fmt to fix)
+govulncheck ./...
+```
+
+## Layout
+
+| File                 | Content                                                            |
+| -------------------- | ------------------------------------------------------------------ |
+| `client.go`          | `LoadClient`, `CallbackFor`, `IsLoopbackHost`, endpoint resolution |
+| `errors.go`          | the ten package sentinels and `GrantRevoked`                       |
+| `store.go`           | the `Store` interface and `SignInRecord`                           |
+| `filestore.go`       | `FileStore` and the on-disk formats                                |
+| `signin.go`          | `BeginSignIn`, `MatchesSignIn`, `ParseRedirect`, `CompleteSignIn*` |
+| `grant.go`           | `Grant`, the persisting token source, `LoadGrant`                  |
+| `loopback.go`        | `RunLoopbackSignIn`, the one-shot loopback receiver                |
+| `googletest/`        | the fake Google `TokenServer`                                      |
+| `api_freeze_test.go` | pins the exact exported surface of `googleoauth` and `googletest`  |
+
+## On-disk contract (frozen)
+
+- The token file `<tokenPath>` holds `encoding/json/v2` of an `oauth2.Token`,
+  written with permission 0600.
+- The sign-in record at `<tokenPath>.state` holds JSON
+  `{state, verifier, redirect_uri}`, written with permission 0600.
+- A legacy bare-state record (an empty or non-JSON body) still decodes, to a
+  record that carries only the state.
+- Directories are created with permission 0700.
+- Every write goes through go-atomic-write (`atomicwrite.WriteWithPerm`).
+
+## Record lifecycle
+
+- `BeginSignIn` writes the record.
+- A matching redirect consumes it once: `CompleteSignIn*` clears it after the
+  constant-time state match succeeds.
+- A stale or forged redirect leaves it: `ErrStaleSignIn` removes nothing.
+- The loopback runner clears it on every exit (success, server error, or
+  context end).
+- The paste flow keeps it until completion, so the operator can retry.
+
+## Google redirect rules
+
+- A Desktop (`installed`) client redirects to loopback only, at any port; the
+  receiver answers at its root and the path is dropped.
+- A Web client redirects to exactly one registered URI, matched exactly.
+- `.lan` and `.local` hosts never work: Google authorizes automatic returns
+  only under a public-suffix TLD.
+- While the OAuth app is in Testing status, a Desktop client's consent expires
+  after 7 days; that is how grants die and why re-consent exists.
+
+## Error contract
+
+- Sentinels are plain stdlib `errors.New` values in one package-level var
+  block; match them with `errors.Is`.
+- Wrapping keeps the cause (`fmt.Errorf("...: %w", err)`); a sentinel and its
+  cause travel together via two `%w`
+  (`fmt.Errorf("%w: %w", ErrNoGrant, err)`).
+- `ErrGrantRevoked` is produced only for `invalid_grant` from an
+  `*oauth2.RetrieveError`; network errors, `slow_down`, and `invalid_client`
+  are not revocations.
+- An absent or unreadable grant wraps `ErrNoGrant` with the cause kept; a
+  corrupt sign-in record is a decode error, not `ErrNoSignIn`.
+
+## Non-negotiable guardrails
+
+- Never import `golang.org/x/oauth2/google` (decision D-12 of pim-sync).
+- No `replace` directive in `go.mod`.
+- No telemetry or logging dependency; hooks are nil-default func fields.
+- No new dependency without an ADR-sized reason (today: `golang.org/x/oauth2`
+  and `go-atomic-write`, nothing else).
+- The public API is a compatibility contract, pinned by the freeze test.
+- Files at most 300 lines.
+- Every behaviour change outside InboxClean is listed in the consumer's
+  CHANGELOG.
+- Tags are immutable.
+
+## Release checklist
+
+1. All gates green in a quiet machine window, with the machine load noted.
+2. A CHANGELOG section for the release.
+3. An annotated tag.
+4. The owner pushes.

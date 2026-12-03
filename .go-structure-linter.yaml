@@ -1,0 +1,6 @@
+# go-google-oauth is a flat two-package module: package googleoauth lives at
+# the repo root (see doc.go) and googletest sits next to it as the test-only
+# fake Google. internal/ would make the packages unimportable by consumers,
+# and pkg/ would churn the import path for no benefit.
+presets:
+  - flat

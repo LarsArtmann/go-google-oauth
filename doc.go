@@ -1,0 +1,35 @@
+// Package googleoauth implements the Google OAuth grant flow as a small
+// library on top of golang.org/x/oauth2.
+//
+// The flow has four parts:
+//
+//   - Client identity. LoadClient reads a Cloud Console client_secret.json
+//     file (an "installed" entry wins over "web") and CallbackFor decides
+//     which redirect Google may send the browser back to, if any;
+//     IsLoopbackHost classifies loopback hosts.
+//   - Sign-in. BeginSignIn builds the authorization URL with PKCE (S256) and
+//     persists a SignInRecord (state, verifier, redirect) through a Store, so
+//     a sign-in can be finished by another process or after the operator
+//     pastes the redirect address. ParseRedirect reads a full redirect URL or
+//     a bare query string, MatchesSignIn compares states in constant time,
+//     and CompleteSignIn (or CompleteSignInWithCode) exchanges the code and
+//     saves the grant. RunLoopbackSignIn adds the loopback redirect receiver:
+//     a one-shot server on 127.0.0.1 that prints the URL, waits for exactly
+//     one redirect, and cleans up in every exit path.
+//   - The grant. LoadGrant turns a stored token into a Grant whose
+//     TokenSource and HTTPClient refresh expired access tokens and persist
+//     every changed token back through the Store; a refresh answered with
+//     invalid_grant reports ErrGrantRevoked (see GrantRevoked).
+//   - Files. FileStore keeps the grant at the token path and the sign-in
+//     record next to it, written atomically with restrictive permissions.
+//
+// The package deliberately is not:
+//
+//   - tied to golang.org/x/oauth2/google: the client file and the endpoints
+//     are decoded here, keeping the dependency set at x/oauth2 and
+//     go-atomic-write;
+//   - a logging or telemetry dependency: hooks are nil-default func fields;
+//   - an error taxonomy: failures are stdlib sentinel errors (ErrNoGrant,
+//     ErrGrantRevoked, ErrNoSignIn, ...) that each app maps at its own
+//     boundary with errors.Is and errors.As.
+package googleoauth
