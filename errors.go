@@ -28,6 +28,16 @@ var (
 	// *oauth2.RetrieveError, is kept.
 	ErrGrantRevoked = errors.New("googleoauth: grant revoked")
 
+	// ErrExchange reports that Google refused or could not finish the
+	// authorization code exchange. The cause, an *oauth2.RetrieveError or a
+	// transport error, is kept.
+	ErrExchange = errors.New("googleoauth: authorization code exchange failed")
+
+	// ErrStoreWrite reports that a Store write failed: the sign-in record in
+	// BeginSignIn or the grant in CompleteSignIn. The cause, the store's
+	// error, is kept.
+	ErrStoreWrite = errors.New("googleoauth: store write failed")
+
 	// ErrNoRefreshToken reports that Google returned a token without a
 	// refresh token, so the grant cannot renew itself.
 	ErrNoRefreshToken = errors.New("googleoauth: no refresh token issued")
@@ -47,6 +57,10 @@ var (
 	// ErrRedirectNoState reports that a redirect address carries no state.
 	ErrRedirectNoState = errors.New("googleoauth: redirect carries no state")
 )
+
+// errNilStore answers every entry point that receives a nil Store: a caller
+// mistake is an error, never a nil dereference inside the library.
+var errNilStore = errors.New("googleoauth: store is nil")
 
 // GrantRevoked reports whether err stems from a revoked grant: a token
 // refresh that Google answered with invalid_grant.
