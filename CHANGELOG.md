@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Nothing yet.
+
+### Fixed
+
+- Nothing yet.
+
+## [0.1.0] - 2026-12-04
+
+### Added
+
 - Client identity and Google's redirect rules: `LoadClient` reads a Cloud
   Console credentials file (an `installed` entry wins over `web`),
   `CallbackFor` resolves the redirect Google may return to (a bare loopback
@@ -31,14 +41,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   public API of both packages as a compatibility contract.
 - The guide `docs/add-a-google-grant.md`: add a Google grant to a
   repository, step by step, with every code block verified to compile.
-
-### Changed
-
-- Nothing yet.
-
-### Fixed
-
-- Nothing yet.
 
 [Unreleased]: https://github.com/LarsArtmann/go-google-oauth/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/LarsArtmann/go-google-oauth/releases/tag/v0.1.0

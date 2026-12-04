@@ -12,6 +12,6 @@ are DONE and move to `CHANGELOG.md` at release time.
 | T3 | Grant (M5): `LoadGrant`, the persisting token source, `TokenSource`, `HTTPClient`, `GrantRevoked`                                                 | DONE   |
 | T4 | Loopback receiver (M6): `RunLoopbackSignIn`                                                                                                       | DONE   |
 | T5 | Freeze test and README (M7)                                                                                                                       | DONE   |
-| T6 | Gates and release v0.1.0 (M8)                                                                                                                     | TODO   |
+| T6 | Gates and release v0.1.0 (M8)                                                                                                                     | DONE   |
 | T7 | Adoption in the first in-house service                                                                                                            | TODO   |
 | T8 | Adoption in the other two in-house services                                                                                                       | TODO   |
