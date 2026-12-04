@@ -7,7 +7,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -108,7 +107,8 @@ func TestFileStoreGrantRoundTrip(t *testing.T) {
 		t.Fatalf("LoadGrant failed: %v", err)
 	}
 
-	if !reflect.DeepEqual(loaded, token) {
+	if loaded.AccessToken != token.AccessToken || loaded.TokenType != token.TokenType ||
+		loaded.RefreshToken != token.RefreshToken || !loaded.Expiry.Equal(token.Expiry) {
 		t.Errorf("LoadGrant = %+v, want %+v", loaded, token)
 	}
 
