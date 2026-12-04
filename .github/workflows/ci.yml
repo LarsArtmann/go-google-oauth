@@ -25,7 +25,7 @@ jobs:
       - name: Vet
         run: go vet ./...
       - name: Test with race detector
-        run: go test -shuffle=on ./... -race
+        run: go test -shuffle=on -count=1 ./... -race
       - name: Vulnerability scan
         uses: golang/govulncheck-action@032d45514ae346b1db93c04b0c90b841c370344f # v1.1.0
         with:
@@ -43,7 +43,7 @@ jobs:
           cache: true
       - name: Enforce coverage floor (90%)
         run: |
-          go test ./... -race -coverprofile=coverage.out -covermode=atomic
+          go test -count=1 ./... -race -coverprofile=coverage.out -covermode=atomic
           go tool cover -func=coverage.out
           percent="$(go tool cover -func=coverage.out | awk '/^total:/ {sub(/%/, "", $3); print $3}')"
           awk -v p="$percent" 'BEGIN {
@@ -56,7 +56,7 @@ jobs:
 
   lint:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -70,4 +70,8 @@ jobs:
       - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
           version: v2.15.0
-          args: ./...
+          # verify (default, spelled out) runs "golangci-lint config verify"
+          # on .golangci.yml before the run; the run's own timeout is the
+          # run.timeout of .golangci.yml.
+          verify: true
+          args: --timeout=10m ./...

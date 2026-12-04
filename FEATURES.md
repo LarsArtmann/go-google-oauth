@@ -1,8 +1,8 @@
 # Features
 
-Honest inventory of what `go-google-oauth` v0.1.0 does, by status. The
-implementation brief is the source of truth for every entry; the Where column
-names the file that holds it.
+Honest inventory of what `go-google-oauth` v0.1.0 does, by status. The code
+is the source of truth for every entry; the Where column names the file that
+holds it.
 
 | Feature                                                                                                                                                                                                                                          | Status | Where                    |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------------------------ |

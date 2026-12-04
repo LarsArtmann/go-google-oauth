@@ -1,7 +1,6 @@
 # Todo List
 
-The build plan for `go-google-oauth`. Milestone numbers (M3 to M8) refer to
-the implementation brief's milestones. Open items are TODO; completed items
+The build plan for `go-google-oauth`. Open items are TODO; completed items
 are DONE and move to `CHANGELOG.md` at release time.
 
 ## Open work

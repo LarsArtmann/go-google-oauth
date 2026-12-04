@@ -16,91 +16,11 @@ import (
 	"testing"
 )
 
-// exportedSurfaceOracle is the frozen public surface: one rendered line per
-// exported declaration, sorted, googletest lines prefixed "googletest/ ".
-const exportedSurfaceOracle = `field Grant.OnPersistFailure
-field SignIn.AuthURL
-field SignIn.CallbackURL
-field SignIn.State
-field SignInOptions.CallbackURL
-field SignInOptions.LoginHint
-field SignInOptions.Scopes
-field SignInRecord.RedirectURI
-field SignInRecord.State
-field SignInRecord.Verifier
-func GrantRevoked
-func IsLoopbackHost
-func LoadClient
-func MatchesSignIn
-func NewFileStore
-func ParseRedirect
-googletest/ field Exchange.Code
-googletest/ field Exchange.RedirectURI
-googletest/ field Exchange.Verifier
-googletest/ field IssuedAuth.Challenge
-googletest/ field IssuedAuth.RedirectURI
-googletest/ field IssuedAuth.State
-googletest/ field Refresh.RefreshToken
-googletest/ field TokenServer.HTTP
-googletest/ func NewTokenServer
-googletest/ func ParseAuthURL
-googletest/ func RedirectURL
-googletest/ func WriteCredentials
-googletest/ method (*TokenServer) BindCode
-googletest/ method (*TokenServer) Endpoint
-googletest/ method (*TokenServer) Exchanges
-googletest/ method (*TokenServer) FailWith
-googletest/ method (*TokenServer) Issued
-googletest/ method (*TokenServer) Refreshes
-googletest/ method (*TokenServer) Revoke
-googletest/ method (*TokenServer) WithholdRefreshToken
-googletest/ method (*TokenServer) WriteCredentials
-googletest/ type Exchange
-googletest/ type IssuedAuth
-googletest/ type Refresh
-googletest/ type TokenServer
-iface Store.ClearSignIn
-iface Store.LoadGrant
-iface Store.LoadSignIn
-iface Store.SaveGrant
-iface Store.SaveSignIn
-method (Client) BeginSignIn
-method (Client) CallbackFor
-method (Client) CompleteSignIn
-method (Client) CompleteSignInWithCode
-method (Client) LoadGrant
-method (Client) RunLoopbackSignIn
-method (FileStore) ClearSignIn
-method (FileStore) LoadGrant
-method (FileStore) LoadSignIn
-method (FileStore) SaveGrant
-method (FileStore) SaveSignIn
-method (Grant) HTTPClient
-method (Grant) TokenSource
-type Client
-type FileStore
-type Grant
-type SignIn
-type SignInOptions
-type SignInRecord
-type Store
-var ErrExchange
-var ErrGrantRevoked
-var ErrNoCredentials
-var ErrNoGrant
-var ErrNoRedirectURI
-var ErrNoRefreshToken
-var ErrNoScopes
-var ErrNoSignIn
-var ErrRedirectNoCode
-var ErrRedirectNoState
-var ErrStaleSignIn
-var ErrStoreWrite
-`
-
 // TestExportedSurfaceIsFrozen renders every exported declaration of both
 // packages with go/parser and go/ast only, and compares it to the oracle.
 func TestExportedSurfaceIsFrozen(t *testing.T) {
+	t.Parallel()
+
 	_, thisFile, _, ok := runtime.Caller(0)
 	if !ok {
 		t.Fatal("runtime.Caller could not locate this test file")
@@ -108,8 +28,9 @@ func TestExportedSurfaceIsFrozen(t *testing.T) {
 
 	root := filepath.Dir(thisFile)
 
-	var actual []string
+	const surfaceDeclarationsPerPackage = 48
 
+	actual := make([]string, 0, 2*surfaceDeclarationsPerPackage)
 	actual = append(actual, collectExportedSurface(t, root)...)
 	actual = append(actual, prefixEach(collectExportedSurface(t, filepath.Join(root, "googletest")), "googletest/ ")...)
 	sort.Strings(actual)
@@ -259,20 +180,22 @@ func funcDeclLine(decl *ast.FuncDecl) (string, bool) {
 }
 
 // surfaceDiff walks the two sorted lists and returns the one-sided lines.
-func surfaceDiff(expected, actual []string) (removed, added []string) {
-	i, j := 0, 0
+func surfaceDiff(expected, actual []string) ([]string, []string) {
+	var removed, added []string
 
-	for i < len(expected) || j < len(actual) {
+	expectedAt, actualAt := 0, 0
+
+	for expectedAt < len(expected) || actualAt < len(actual) {
 		switch {
-		case i == len(expected) || (j < len(actual) && actual[j] < expected[i]):
-			added = append(added, actual[j])
-			j++
-		case j == len(actual) || expected[i] < actual[j]:
-			removed = append(removed, expected[i])
-			i++
+		case expectedAt == len(expected) || (actualAt < len(actual) && actual[actualAt] < expected[expectedAt]):
+			added = append(added, actual[actualAt])
+			actualAt++
+		case actualAt == len(actual) || expected[expectedAt] < actual[actualAt]:
+			removed = append(removed, expected[expectedAt])
+			expectedAt++
 		default:
-			i++
-			j++
+			expectedAt++
+			actualAt++
 		}
 	}
 
@@ -281,9 +204,9 @@ func surfaceDiff(expected, actual []string) (removed, added []string) {
 
 // prefixEach prefixes every line with prefix.
 func prefixEach(lines []string, prefix string) []string {
-	out := make([]string, len(lines))
-	for i, line := range lines {
-		out[i] = prefix + line
+	out := make([]string, 0, len(lines))
+	for _, line := range lines {
+		out = append(out, prefix+line)
 	}
 
 	return out

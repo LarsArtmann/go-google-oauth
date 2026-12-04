@@ -13,6 +13,9 @@ go get github.com/larsartmann/go-google-oauth
 
 ## Usage
 
+A step-by-step walkthrough for a new repository is in
+[docs/add-a-google-grant.md](docs/add-a-google-grant.md).
+
 ### Run a sign-in from a terminal
 
 A Desktop (`installed`) client: the library binds a loopback port and completes on Google's redirect.

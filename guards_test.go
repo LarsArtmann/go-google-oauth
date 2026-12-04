@@ -135,7 +135,7 @@ func TestFailedPersistIsRetried(t *testing.T) {
 
 	grant.OnPersistFailure = func(err error) { failures <- err }
 
-	var tokens []string
+	tokens := make([]string, 0, 3)
 
 	for range 3 {
 		token, err := grant.TokenSource().Token()

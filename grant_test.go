@@ -37,17 +37,25 @@ func expiredSeed() *oauth2.Token {
 	return &oauth2.Token{AccessToken: "stale", RefreshToken: "refresh-seed", Expiry: time.Now().Add(-time.Minute)}
 }
 
+// grantFixture is what newGrant hands out: the fake Google, the client
+// loaded against it, the grant (zero when nothing was seeded) and the token
+// path the grant was loaded from.
+type grantFixture struct {
+	server *googletest.TokenServer
+	client googleoauth.Client
+	grant  googleoauth.Grant
+	path   string
+}
+
 // newGrant starts the fake Google, seeds seed (nil seeds nothing), loads it.
-func newGrant(
-	t *testing.T, ctx context.Context, seed *oauth2.Token,
-) (*googletest.TokenServer, googleoauth.Client, googleoauth.Grant, string) {
+func newGrant(t *testing.T, ctx context.Context, seed *oauth2.Token) grantFixture {
 	t.Helper()
 
 	server := googletest.NewTokenServer(t)
 
 	client, err := googleoauth.LoadClient(server.WriteCredentials(t, "http://localhost"))
 	if err != nil {
-		t.Fatalf("LoadClient: %v", err)
+		t.Fatalf("LoadGrant: %v", err)
 	}
 
 	var grant googleoauth.Grant
@@ -64,15 +72,15 @@ func newGrant(
 		}
 	}
 
-	return server, client, grant, path
+	return grantFixture{server: server, client: client, grant: grant, path: path}
 }
 
 func TestLoadGrantMissing(t *testing.T) {
 	t.Parallel()
 
-	_, client, _, path := newGrant(t, context.Background(), nil)
+	fixture := newGrant(t, context.Background(), nil)
 
-	_, err := client.LoadGrant(context.Background(), googleoauth.NewFileStore(path))
+	_, err := fixture.client.LoadGrant(context.Background(), googleoauth.NewFileStore(fixture.path))
 	if !errors.Is(err, googleoauth.ErrNoGrant) || !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("LoadGrant error = %v, want ErrNoGrant with the fs.ErrNotExist cause", err)
 	}
@@ -92,9 +100,9 @@ func TestLoadGrantZeroClient(t *testing.T) {
 func TestLoadGrantCustomStoreKeepsSentinel(t *testing.T) {
 	t.Parallel()
 
-	_, client, _, _ := newGrant(t, context.Background(), nil)
+	fixture := newGrant(t, context.Background(), nil)
 
-	_, err := client.LoadGrant(context.Background(), stubStore{loadErr: errBoom})
+	_, err := fixture.client.LoadGrant(context.Background(), stubStore{loadErr: errBoom})
 	if !errors.Is(err, googleoauth.ErrNoGrant) || !errors.Is(err, errBoom) {
 		t.Errorf("LoadGrant error = %v, want ErrNoGrant keeping the store error", err)
 	}
@@ -103,18 +111,18 @@ func TestLoadGrantCustomStoreKeepsSentinel(t *testing.T) {
 func TestTokenSourceRefreshesAndPersists(t *testing.T) {
 	t.Parallel()
 
-	server, _, grant, path := newGrant(t, context.Background(), expiredSeed())
+	fixture := newGrant(t, context.Background(), expiredSeed())
 
-	token, err := grant.TokenSource().Token()
+	token, err := fixture.grant.TokenSource().Token()
 
-	fresh := server.Issued()[0]
-	refreshes := server.Refreshes()
-	stored, storedErr := googleoauth.NewFileStore(path).LoadGrant(context.Background())
+	fresh := fixture.server.Issued()[0]
+	refreshes := fixture.server.Refreshes()
+	stored, storedErr := googleoauth.NewFileStore(fixture.path).LoadGrant(context.Background())
 
 	if err != nil || token.AccessToken != fresh || storedErr != nil ||
 		stored.AccessToken != fresh || stored.RefreshToken != "refresh-seed" ||
 		len(refreshes) != 1 || refreshes[0].RefreshToken != "refresh-seed" {
-		t.Fatalf("grant = (%v, %v), stored (%v, %v), refreshes %v", token, err, stored, storedErr, refreshes)
+		t.Fatalf("fixture.grant = (%v, %v), stored (%v, %v), refreshes %v", token, err, stored, storedErr, refreshes)
 	}
 }
 
@@ -125,24 +133,24 @@ func TestTokenSourceValidTokenWritesNothing(t *testing.T) {
 
 	want, wantErr := json.Marshal(cached)
 
-	server, _, grant, path := newGrant(t, context.Background(), cached)
+	fixture := newGrant(t, context.Background(), cached)
 
-	before, beforeErr := os.Stat(path)
+	before, beforeErr := os.Stat(fixture.path)
 	if beforeErr != nil {
 		t.Fatalf("stat seeded grant: %v", beforeErr)
 	}
 
-	if _, err := grant.TokenSource().Token(); err != nil {
+	if _, err := fixture.grant.TokenSource().Token(); err != nil {
 		t.Fatalf("Token() failed: %v", err)
 	}
 
-	if refreshes := server.Refreshes(); len(refreshes) != 0 {
+	if refreshes := fixture.server.Refreshes(); len(refreshes) != 0 {
 		t.Errorf("Refreshes() = %v, want none", refreshes)
 	}
 
-	afterBody, afterErr := os.ReadFile(path)
+	afterBody, afterErr := os.ReadFile(fixture.path)
 
-	after, afterStatErr := os.Stat(path)
+	after, afterStatErr := os.Stat(fixture.path)
 	if afterErr != nil || afterStatErr != nil {
 		t.Fatalf("reread grant: %v, %v", afterErr, afterStatErr)
 	}
@@ -155,11 +163,11 @@ func TestTokenSourceValidTokenWritesNothing(t *testing.T) {
 func TestTokenSourceRevoked(t *testing.T) {
 	t.Parallel()
 
-	server, _, grant, _ := newGrant(t, context.Background(), expiredSeed())
+	fixture := newGrant(t, context.Background(), expiredSeed())
 
-	server.Revoke()
+	fixture.server.Revoke()
 
-	_, err := grant.TokenSource().Token()
+	_, err := fixture.grant.TokenSource().Token()
 
 	retrieve, retrieveOK := errors.AsType[*oauth2.RetrieveError](err)
 
@@ -177,11 +185,11 @@ func TestTokenSourceOtherErrorsAreNotRevoked(t *testing.T) {
 		func(s *googletest.TokenServer) { s.FailWith("invalid_client") },
 		func(s *googletest.TokenServer) { s.HTTP.Close() },
 	} {
-		server, _, grant, _ := newGrant(t, context.Background(), expiredSeed())
+		fixture := newGrant(t, context.Background(), expiredSeed())
 
-		force(server)
+		force(fixture.server)
 
-		token, err := grant.TokenSource().Token()
+		token, err := fixture.grant.TokenSource().Token()
 		if err == nil || token != nil || googleoauth.GrantRevoked(err) {
 			t.Errorf("Token() = (%v, %v), want a non-revoked error", token, err)
 		}
@@ -191,13 +199,13 @@ func TestTokenSourceOtherErrorsAreNotRevoked(t *testing.T) {
 func TestTokenSourcePersistFailureCallsHookAndSucceeds(t *testing.T) {
 	t.Parallel()
 
-	_, client, _, _ := newGrant(t, context.Background(), nil)
+	fixture := newGrant(t, context.Background(), nil)
 
 	store := stubStore{token: expiredSeed(), saveErr: errBoom}
 
-	hooked, hookedErr := client.LoadGrant(context.Background(), store)
+	hooked, hookedErr := fixture.client.LoadGrant(context.Background(), store)
 
-	plain, plainErr := client.LoadGrant(context.Background(), store)
+	plain, plainErr := fixture.client.LoadGrant(context.Background(), store)
 	if hookedErr != nil || plainErr != nil {
 		t.Fatalf("LoadGrant errors = %v, %v, want none", hookedErr, plainErr)
 	}
@@ -222,13 +230,13 @@ func TestTokenSourcePersistFailureCallsHookAndSucceeds(t *testing.T) {
 func TestTokenSourceConcurrentRefresh(t *testing.T) {
 	t.Parallel()
 
-	server, _, grant, _ := newGrant(t, context.Background(), expiredSeed())
+	fixture := newGrant(t, context.Background(), expiredSeed())
 
 	group := &sync.WaitGroup{}
 
 	for range 16 {
 		group.Go(func() {
-			if _, err := grant.TokenSource().Token(); err != nil {
+			if _, err := fixture.grant.TokenSource().Token(); err != nil {
 				t.Errorf("concurrent Token() failed: %v", err)
 			}
 		})
@@ -236,7 +244,7 @@ func TestTokenSourceConcurrentRefresh(t *testing.T) {
 
 	group.Wait()
 
-	if refreshes := server.Refreshes(); len(refreshes) != 1 {
+	if refreshes := fixture.server.Refreshes(); len(refreshes) != 1 {
 		t.Errorf("%d refreshes recorded, want exactly one", len(refreshes))
 	}
 }

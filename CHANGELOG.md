@@ -29,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   revocation, withheld refresh tokens, exchange and refresh recording.
 - The exported-surface freeze test (`api_freeze_test.go`) that pins the
   public API of both packages as a compatibility contract.
+- The guide `docs/add-a-google-grant.md`: add a Google grant to a
+  repository, step by step, with every code block verified to compile.
 
 ### Changed
 

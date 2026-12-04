@@ -51,11 +51,11 @@ func probeWith(t *testing.T, client *http.Client) string {
 func TestHTTPClientPutsAccessTokenOnTheWire(t *testing.T) {
 	t.Parallel()
 
-	server, _, grant, _ := newGrant(t, context.Background(), expiredSeed())
+	fixture := newGrant(t, context.Background(), expiredSeed())
 
 	base := &countingTransport{base: http.DefaultTransport}
 
-	if got := probeWith(t, grant.HTTPClient(base)); got != "Bearer "+server.Issued()[0] {
+	if got := probeWith(t, fixture.grant.HTTPClient(base)); got != "Bearer "+fixture.server.Issued()[0] {
 		t.Errorf("Authorization = %q, want the fresh bearer token", got)
 	}
 
@@ -71,9 +71,9 @@ func TestHTTPClientHonorsContextClient(t *testing.T) {
 
 	ctx := context.WithValue(context.Background(), oauth2.HTTPClient, &http.Client{Transport: riding})
 
-	server, _, grant, _ := newGrant(t, ctx, expiredSeed())
+	fixture := newGrant(t, ctx, expiredSeed())
 
-	if got := probeWith(t, grant.HTTPClient(nil)); got != "Bearer "+server.Issued()[0] {
+	if got := probeWith(t, fixture.grant.HTTPClient(nil)); got != "Bearer "+fixture.server.Issued()[0] {
 		t.Errorf("Authorization = %q, want the fresh bearer token", got)
 	}
 
@@ -85,11 +85,11 @@ func TestHTTPClientHonorsContextClient(t *testing.T) {
 func TestTokenSourceSharesOneSource(t *testing.T) {
 	t.Parallel()
 
-	server, _, grant, _ := newGrant(t, context.Background(), expiredSeed())
+	fixture := newGrant(t, context.Background(), expiredSeed())
 
-	source := grant.TokenSource()
+	source := fixture.grant.TokenSource()
 
-	client := grant.HTTPClient(nil)
+	client := fixture.grant.HTTPClient(nil)
 
 	transport, transportOK := client.Transport.(*oauth2.Transport)
 
@@ -97,7 +97,7 @@ func TestTokenSourceSharesOneSource(t *testing.T) {
 
 	_, secondErr := source.Token()
 
-	refreshes := server.Refreshes()
+	refreshes := fixture.server.Refreshes()
 
 	if !transportOK || transport.Source != source || firstErr != nil || secondErr != nil || len(refreshes) != 1 {
 		t.Fatalf("transport %v, errors %v, %v, refreshes %v", transportOK, firstErr, secondErr, refreshes)

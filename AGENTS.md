@@ -46,6 +46,7 @@ govulncheck ./...
 | `googletest/tokenserver.go` | the token endpoint: PKCE-verified codes, grants, `ParseAuthURL`, `RedirectURL` |
 | `*_test.go`                 | the tests of both packages                                                     |
 | `api_freeze_test.go`        | pins the exact exported surface of `googleoauth` and `googletest`              |
+| `docs/`                     | `DOMAIN_LANGUAGE.md` and the guide `add-a-google-grant.md`                     |
 
 ## On-disk contract (frozen)
 

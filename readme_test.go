@@ -20,6 +20,8 @@ import (
 // README.md appears verbatim as a function body in example_test.go, and that
 // no Example function exists without its README block.
 func TestReadmeCodeBlocksCompileVerbatim(t *testing.T) {
+	t.Parallel()
+
 	_, thisFile, _, ok := runtime.Caller(0)
 	if !ok {
 		t.Fatal("runtime.Caller could not locate this test file")
@@ -45,7 +47,8 @@ func TestReadmeCodeBlocksCompileVerbatim(t *testing.T) {
 	bodies := exampleBodies(t, source)
 
 	if len(bodies) != len(blocks) {
-		t.Fatalf("example_test.go declares %d Example functions but README.md holds %d Go blocks; keep the two in lockstep", len(bodies), len(blocks))
+		t.Fatalf("example_test.go declares %d Example functions but README.md holds %d Go blocks; "+
+			"keep the two in lockstep", len(bodies), len(blocks))
 	}
 
 	for i, block := range blocks {
@@ -62,7 +65,8 @@ func TestReadmeCodeBlocksCompileVerbatim(t *testing.T) {
 		}
 
 		if found == "" {
-			t.Errorf("README.md Go block %d is not the body of any Example function in example_test.go\nblock text:\n%s", i+1, trimmed)
+			t.Errorf("README.md Go block %d is not the body of any Example function in example_test.go\n"+
+				"block text:\n%s", i+1, trimmed)
 		} else {
 			t.Logf("README.md Go block %d is the body of %s", i+1, found)
 		}
@@ -74,23 +78,32 @@ func TestReadmeCodeBlocksCompileVerbatim(t *testing.T) {
 func fencedGoBlocks(markdown string) []string {
 	var blocks []string
 
-	var current []string
+	var current strings.Builder
 
 	inGo := false
 
-	for _, line := range strings.Split(markdown, "\n") {
+	for line := range strings.SplitSeq(markdown, "\n") {
 		trimmed := strings.TrimSpace(line)
 
-		switch {
-		case !inGo && strings.HasPrefix(trimmed, "```go"):
-			inGo = true
-			current = nil
-		case inGo && strings.HasPrefix(trimmed, "```"):
-			inGo = false
-			blocks = append(blocks, strings.Join(current, "\n"))
-		case inGo:
-			current = append(current, line)
+		if !inGo {
+			if strings.HasPrefix(trimmed, "```go") {
+				inGo = true
+
+				current.Reset()
+			}
+
+			continue
 		}
+
+		if strings.HasPrefix(trimmed, "```") {
+			inGo = false
+
+			blocks = append(blocks, strings.TrimSuffix(current.String(), "\n"))
+
+			continue
+		}
+
+		_, _ = current.WriteString(line + "\n")
 	}
 
 	return blocks
