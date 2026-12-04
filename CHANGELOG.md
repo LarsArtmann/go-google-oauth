@@ -9,7 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Nothing yet.
+- Release verification of v0.1.0 (2026-12-04): the module proxy serves the
+  annotated tag (commit `54c2645`), a clean-directory
+  `go get github.com/larsartmann/go-google-oauth@v0.1.0` builds a program that
+  imports both packages and passes `go mod verify`, CI is green on the tagged
+  commit, pkg.go.dev renders both packages, and the GitHub release is published.
 
 ### Fixed
 
