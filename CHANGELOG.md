@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   imports both packages and passes `go mod verify`, CI is green on the tagged
   commit, pkg.go.dev renders both packages, and the GitHub release is published.
 
+### Changed
+
+- `github.com/larsartmann/go-atomic-write` moves from v0.6.2 to v0.7.0
+  (Dependabot pull request #1; the file store writes through it, and the
+  suite, lint and coverage are green on the bump).
+
 ### Fixed
 
 - Nothing yet.
