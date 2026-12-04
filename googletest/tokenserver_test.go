@@ -45,8 +45,8 @@ func exchangeCode(t *testing.T, config *oauth2.Config, code string, opts ...oaut
 func oauthErrorCode(t *testing.T, err error, want string) {
 	t.Helper()
 
-	var retrieve *oauth2.RetrieveError
-	if !errors.As(err, &retrieve) {
+	retrieve, ok := errors.AsType[*oauth2.RetrieveError](err)
+	if !ok {
 		t.Fatalf("error is not an *oauth2.RetrieveError: %v", err)
 
 		return

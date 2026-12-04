@@ -95,7 +95,13 @@ if err != nil {
 	log.Fatalf("load grant: %v", err)
 }
 
-response, err := grant.HTTPClient(nil).Get("https://gmail.googleapis.com/gmail/v1/users/me/labels")
+request, err := http.NewRequestWithContext(context.Background(), http.MethodGet,
+	"https://gmail.googleapis.com/gmail/v1/users/me/labels", nil)
+if err != nil {
+	log.Fatalf("build request: %v", err)
+}
+
+response, err := grant.HTTPClient(nil).Do(request)
 if err != nil {
 	// A revoked grant is the one failure only a fresh sign-in fixes.
 	if googleoauth.GrantRevoked(err) {
@@ -105,9 +111,10 @@ if err != nil {
 	log.Fatalf("request failed: %v", err)
 }
 
-defer response.Body.Close()
-
 _, err = io.Copy(os.Stdout, response.Body)
+
+_ = response.Body.Close()
+
 if err != nil {
 	log.Fatalf("read response: %v", err)
 }

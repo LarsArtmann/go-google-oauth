@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net/http"
 	"os"
 	"path/filepath"
 
@@ -19,6 +20,8 @@ import (
 // ExampleClient_RunLoopbackSignIn runs the terminal sign-in: the library
 // binds a loopback receiver, prints the authorization URL, and completes on
 // Google's redirect.
+//
+//nolint:testableexamples // compile-only mirror of a README block; it needs a real Google consent
 func ExampleClient_RunLoopbackSignIn() {
 	client, err := googleoauth.LoadClient(os.Getenv("GOOGLE_CREDENTIALS"))
 	if err != nil {
@@ -38,6 +41,8 @@ func ExampleClient_RunLoopbackSignIn() {
 // ExampleClient_CompleteSignIn_paste mints a sign-in for a registered
 // callback URL; the operator finishes by pasting the address Google
 // redirected the browser to.
+//
+//nolint:testableexamples // compile-only mirror of a README block; it needs a real Google consent
 func ExampleClient_CompleteSignIn_paste() {
 	client, err := googleoauth.LoadClient(os.Getenv("GOOGLE_CREDENTIALS"))
 	if err != nil {
@@ -77,6 +82,8 @@ func ExampleClient_CompleteSignIn_paste() {
 // ExampleGrant_HTTPClient loads the stored grant and issues API requests
 // through its client: expired access tokens are refreshed and persisted, and
 // a revoked grant is named as the one failure only a fresh sign-in fixes.
+//
+//nolint:testableexamples // compile-only mirror of a README block; it needs a real Google consent
 func ExampleGrant_HTTPClient() {
 	client, err := googleoauth.LoadClient(os.Getenv("GOOGLE_CREDENTIALS"))
 	if err != nil {
@@ -90,7 +97,13 @@ func ExampleGrant_HTTPClient() {
 		log.Fatalf("load grant: %v", err)
 	}
 
-	response, err := grant.HTTPClient(nil).Get("https://gmail.googleapis.com/gmail/v1/users/me/labels")
+	request, err := http.NewRequestWithContext(context.Background(), http.MethodGet,
+		"https://gmail.googleapis.com/gmail/v1/users/me/labels", nil)
+	if err != nil {
+		log.Fatalf("build request: %v", err)
+	}
+
+	response, err := grant.HTTPClient(nil).Do(request)
 	if err != nil {
 		// A revoked grant is the one failure only a fresh sign-in fixes.
 		if googleoauth.GrantRevoked(err) {
@@ -100,9 +113,10 @@ func ExampleGrant_HTTPClient() {
 		log.Fatalf("request failed: %v", err)
 	}
 
-	defer response.Body.Close()
-
 	_, err = io.Copy(os.Stdout, response.Body)
+
+	_ = response.Body.Close()
+
 	if err != nil {
 		log.Fatalf("read response: %v", err)
 	}

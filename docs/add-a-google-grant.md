@@ -161,14 +161,25 @@ if err != nil {
 grant.OnPersistFailure = func(err error) {
 	log.Printf("persist refreshed token: %v", err)
 }
-response, err := grant.HTTPClient(nil).Get("https://gmail.googleapis.com/gmail/v1/users/me/labels")
+request, err := http.NewRequestWithContext(context.Background(), http.MethodGet,
+	"https://gmail.googleapis.com/gmail/v1/users/me/labels", nil)
+if err != nil {
+	log.Fatalf("build request: %v", err)
+}
+response, err := grant.HTTPClient(nil).Do(request)
 if err != nil {
 	if googleoauth.GrantRevoked(err) {
 		log.Fatal("grant revoked; run a fresh sign-in")
 	}
 	log.Fatalf("request failed: %v", err)
 }
-defer response.Body.Close()
+_, err = io.Copy(os.Stdout, response.Body)
+
+_ = response.Body.Close()
+
+if err != nil {
+	log.Fatalf("read response: %v", err)
+}
 ```
 
 A refresh answered with `invalid_grant` surfaces as `ErrGrantRevoked`
