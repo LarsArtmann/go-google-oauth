@@ -17,5 +17,5 @@ nothing here is a commitment until it is scoped and a consumer demands it.
 
 ## Deliberate non-goals
 
-- The InboxClean CLI keeps its paste-based sign-in flow; it moves to
+- One consumer CLI keeps its paste-based sign-in flow; it moves to
   `RunLoopbackSignIn` only if the owner asks for loopback there.

@@ -12,6 +12,8 @@ import (
 	"golang.org/x/oauth2"
 )
 
+// checkCompleteSuccess asserts the full dance's outcome: the grant saved
+// with the fake's refresh token, the recorded exchange, the consumed record.
 func checkCompleteSuccess(t *testing.T, server *googletest.TokenServer, bound boundSignin) {
 	t.Helper()
 

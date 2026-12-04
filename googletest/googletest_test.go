@@ -1,11 +1,14 @@
 package googletest_test
 
 import (
+	"context"
 	"encoding/json/v2"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	googleoauth "github.com/larsartmann/go-google-oauth"
@@ -31,8 +34,6 @@ func TestWriteCredentials(t *testing.T) {
 func TestWriteCredentialsArbitraryEndpoint(t *testing.T) {
 	t.Parallel()
 
-	// signin.go is not compilable yet, so this asserts the LoadClient part
-	// only: the written file loads and carries the given endpoint.
 	fake := httptest.NewServer(http.NotFoundHandler())
 	t.Cleanup(fake.Close)
 
@@ -61,8 +62,25 @@ func TestWriteCredentialsArbitraryEndpoint(t *testing.T) {
 
 			path := googletest.WriteCredentials(t, tt.endpoint, tt.redirect...)
 
-			if _, err := googleoauth.LoadClient(path); err != nil {
+			client, err := googleoauth.LoadClient(path)
+			if err != nil {
 				t.Fatalf("LoadClient(%s) failed: %v", path, err)
+			}
+
+			store := googleoauth.NewFileStore(filepath.Join(t.TempDir(), "token.json"))
+
+			opts := googleoauth.SignInOptions{
+				Scopes:      []string{"https://www.googleapis.com/auth/gmail.readonly"},
+				CallbackURL: "http://127.0.0.1:9",
+			}
+
+			signin, err := client.BeginSignIn(context.Background(), store, opts)
+			if err != nil {
+				t.Fatalf("BeginSignIn failed: %v", err)
+			}
+
+			if !strings.HasPrefix(signin.AuthURL, tt.endpoint.AuthURL) {
+				t.Errorf("AuthURL = %q, want it to start with %q", signin.AuthURL, tt.endpoint.AuthURL)
 			}
 
 			//nolint:tagliatelle // Google's client_secret.json spells its keys snake_case

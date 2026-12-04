@@ -230,6 +230,3 @@ func TestMatchesSignIn(t *testing.T) {
 		})
 	}
 }
-
-// redirectCase pins one ParseRedirect expectation; wantText names an extra
-// fragment the error must carry.

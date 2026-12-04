@@ -2,6 +2,11 @@ version: "2"
 run:
   timeout: 3m
   go: "1.27"
+  build-tags:
+    - goexperiment.arenas
+    - goexperiment.goroutineleakprofile
+    - goexperiment.runtimesecret
+    - goexperiment.simd
   allow-parallel-runners: true
   allow-serial-runners: true
   issues-exit-code: 1
@@ -130,8 +135,6 @@ linters:
         - time.Ticker
         - time.Timer
         - os/exec.Cmd
-        # x/oauth2 literals are partial by design: only the fields an app sets
-        # carry values, the zero fields stand for Google's defaults.
         - golang.org/x/oauth2.Config
         - golang.org/x/oauth2.Endpoint
     funlen:

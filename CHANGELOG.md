@@ -9,7 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Nothing yet.
+- Client identity and Google's redirect rules: `LoadClient` reads a Cloud
+  Console credentials file (an `installed` entry wins over `web`),
+  `CallbackFor` resolves the redirect Google may return to (a bare loopback
+  origin for Desktop, the exact registered URI for Web), and `IsLoopbackHost`
+  classifies loopback hosts.
+- Sign-in with PKCE S256 and the on-disk record: `BeginSignIn` persists a
+  32-byte state and the verifier, `MatchesSignIn` compares in constant time,
+  `ParseRedirect` reads a pasted redirect, `CompleteSignIn` and
+  `CompleteSignInWithCode` consume the record and save the grant, and
+  `RunLoopbackSignIn` adds the one-shot loopback receiver.
+- The grant as a refreshing, persisting token source: `LoadGrant`,
+  `Grant.TokenSource` and `Grant.HTTPClient` refresh expired access tokens
+  and persist every changed token back through the store, and `GrantRevoked`
+  classifies a dead grant (`invalid_grant`).
+- The twelve stdlib sentinel errors (`ErrNoCredentials` through
+  `ErrRedirectNoState`), matched with `errors.Is`, causes kept.
+- `googletest`, the fake Google token endpoint for tests: bound PKCE codes,
+  revocation, withheld refresh tokens, exchange and refresh recording.
+- The exported-surface freeze test (`api_freeze_test.go`) that pins the
+  public API of both packages as a compatibility contract.
 
 ### Changed
 
@@ -20,3 +39,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Nothing yet.
 
 [Unreleased]: https://github.com/LarsArtmann/go-google-oauth/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/LarsArtmann/go-google-oauth/releases/tag/v0.1.0

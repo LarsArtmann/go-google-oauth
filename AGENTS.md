@@ -16,8 +16,8 @@ that renews itself and persists every refreshed token back to disk. Package
 
 ## Consumers
 
-InboxClean, pim-sync, and crm. The extraction decision is recorded in ADR-031
-of the InboxClean repo, `docs/adr/031-google-oauth-grant-sdk-extraction.md`.
+Three private in-house services consume this library. Their adapters live in
+their private repositories, so this public file names none of them.
 
 ## Commands
 
@@ -25,24 +25,27 @@ of the InboxClean repo, `docs/adr/031-google-oauth-grant-sdk-extraction.md`.
 go test -race -count=1 ./...
 go vet ./...
 golangci-lint run ./...
-go test -count=1 ./... -coverprofile=/var/tmp/goo-cover.out -covermode=atomic && go tool cover -func=/var/tmp/goo-cover.out | tail -1  # coverage; floor 90%
-/home/lars/.nix-profile/bin/dprint check .  # markdown format gate (fmt to fix)
+go test -count=1 ./... -coverprofile=coverage.out -covermode=atomic && go tool cover -func=coverage.out | tail -1  # coverage; floor 90%
+dprint check .  # markdown format gate (fmt to fix)
 govulncheck ./...
 ```
 
 ## Layout
 
-| File                 | Content                                                            |
-| -------------------- | ------------------------------------------------------------------ |
-| `client.go`          | `LoadClient`, `CallbackFor`, `IsLoopbackHost`, endpoint resolution |
-| `errors.go`          | the package sentinels and `GrantRevoked`                           |
-| `store.go`           | the `Store` interface and `SignInRecord`                           |
-| `filestore.go`       | `FileStore` and the on-disk formats                                |
-| `signin.go`          | `BeginSignIn`, `MatchesSignIn`, `ParseRedirect`, `CompleteSignIn*` |
-| `grant.go`           | `Grant`, the persisting token source, `LoadGrant`                  |
-| `loopback.go`        | `RunLoopbackSignIn`, the one-shot loopback receiver                |
-| `googletest/`        | the fake Google `TokenServer`                                      |
-| `api_freeze_test.go` | pins the exact exported surface of `googleoauth` and `googletest`  |
+| File                        | Content                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------ |
+| `doc.go`                    | the package doc: the flow's four parts and the deliberate non-goals            |
+| `client.go`                 | `LoadClient`, `CallbackFor`, `IsLoopbackHost`, endpoint resolution             |
+| `errors.go`                 | the twelve package sentinels and `GrantRevoked`                                |
+| `store.go`                  | the `Store` interface and `SignInRecord`                                       |
+| `filestore.go`              | `FileStore` and the on-disk formats                                            |
+| `signin.go`                 | `BeginSignIn`, `MatchesSignIn`, `ParseRedirect`, `CompleteSignIn*`             |
+| `grant.go`                  | `Grant`, the persisting token source, `LoadGrant`                              |
+| `loopback.go`               | `RunLoopbackSignIn`, the one-shot loopback receiver                            |
+| `googletest/googletest.go`  | the fake Google server: lifecycle, credentials, failure modes, recording       |
+| `googletest/tokenserver.go` | the token endpoint: PKCE-verified codes, grants, `ParseAuthURL`, `RedirectURL` |
+| `*_test.go`                 | the tests of both packages                                                     |
+| `api_freeze_test.go`        | pins the exact exported surface of `googleoauth` and `googletest`              |
 
 ## On-disk contract (frozen)
 
@@ -93,15 +96,14 @@ govulncheck ./...
 
 ## Non-negotiable guardrails
 
-- Never import `golang.org/x/oauth2/google` (decision D-12 of pim-sync).
+- Never import `golang.org/x/oauth2/google` (an in-house decision, recorded privately).
 - No `replace` directive in `go.mod`.
 - No telemetry or logging dependency; hooks are nil-default func fields.
 - No new dependency without an ADR-sized reason (today: `golang.org/x/oauth2`
   and `go-atomic-write`, nothing else).
 - The public API is a compatibility contract, pinned by the freeze test.
 - Files at most 300 lines.
-- Every behaviour change outside InboxClean is listed in the consumer's
-  CHANGELOG.
+- Every behaviour change is listed in each consumer's private CHANGELOG.
 - Tags are immutable.
 
 ## Release checklist

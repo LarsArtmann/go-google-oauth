@@ -6,6 +6,8 @@ import (
 	googleoauth "github.com/larsartmann/go-google-oauth"
 )
 
+// redirectCase pins one ParseRedirect expectation; wantText names an extra
+// fragment the error must carry.
 type redirectCase struct {
 	name        string
 	redirectURL string
@@ -52,6 +54,3 @@ func TestParseRedirect(t *testing.T) {
 		})
 	}
 }
-
-// checkCompleteSuccess asserts the full dance's outcome: the grant saved
-// with the fake's refresh token, the recorded exchange, the consumed record.
