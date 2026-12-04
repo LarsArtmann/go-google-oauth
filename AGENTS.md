@@ -35,7 +35,7 @@ govulncheck ./...
 | File                 | Content                                                            |
 | -------------------- | ------------------------------------------------------------------ |
 | `client.go`          | `LoadClient`, `CallbackFor`, `IsLoopbackHost`, endpoint resolution |
-| `errors.go`          | the ten package sentinels and `GrantRevoked`                       |
+| `errors.go`          | the package sentinels and `GrantRevoked`                           |
 | `store.go`           | the `Store` interface and `SignInRecord`                           |
 | `filestore.go`       | `FileStore` and the on-disk formats                                |
 | `signin.go`          | `BeginSignIn`, `MatchesSignIn`, `ParseRedirect`, `CompleteSignIn*` |
@@ -85,8 +85,11 @@ govulncheck ./...
 - `ErrGrantRevoked` is produced only for `invalid_grant` from an
   `*oauth2.RetrieveError`; network errors, `slow_down`, and `invalid_client`
   are not revocations.
-- An absent or unreadable grant wraps `ErrNoGrant` with the cause kept; a
-  corrupt sign-in record is a decode error, not `ErrNoSignIn`.
+- Every failure class has a sentinel: a sign-in that cannot complete is
+  `ErrNoSignIn` (absent or corrupt record; the cause tells which),
+  `ErrStaleSignIn`, `ErrExchange`, `ErrNoRefreshToken` or `ErrStoreWrite`; a
+  failed refresh is `ErrGrantRevoked` or something else. Consumers classify
+  by sentinel, never by message text.
 
 ## Non-negotiable guardrails
 
