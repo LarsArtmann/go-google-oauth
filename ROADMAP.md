@@ -19,6 +19,14 @@ nothing here is a commitment until it is scoped and a consumer demands it.
   at its own boundary (an audit row, a domain event, a health signal). A
   candidate for v0.2.0; add it when the first consumer needs more than polling
   `GrantRevoked` on the error.
+- **`Cause` accessor on the dead-grant error.** The dead-grant error keeps its
+  `*oauth2.RetrieveError` cause behind a two-`%w` wrap: `errors.As` reaches
+  it, but plain `errors.Unwrap` answers nil. Consumers that classify refresh
+  failures want an exported `Cause()`; add it when one demands it.
+- **Context-free file helpers.** pim-sync kept its own `LoadToken` and
+  `SaveToken` because the SDK's file API is a `Store` whose five methods all
+  take a context. Before v0.2.0 decide whether a context-free pair belongs
+  here or stays in the consumer.
 - **Sign-in pages as an opt-in sub-module.** HTML for a sign-in page or a
   dead-grant page never enters the core package; if two consumers want the
   same page, it ships as a separate sub-module that only its users import. Not
