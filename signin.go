@@ -61,7 +61,7 @@ type SignIn struct {
 // named.
 func (c Client) BeginSignIn(ctx context.Context, store Store, opts SignInOptions) (SignIn, error) {
 	if c.id == "" {
-		return SignIn{}, ErrNoCredentials
+		return SignIn{}, errZeroClient
 	}
 
 	if store == nil {
@@ -77,10 +77,7 @@ func (c Client) BeginSignIn(ctx context.Context, store Store, opts SignInOptions
 		return SignIn{}, err
 	}
 
-	state, err := generateState()
-	if err != nil {
-		return SignIn{}, err
-	}
+	state := generateState()
 
 	verifier := oauth2.GenerateVerifier()
 
@@ -124,15 +121,15 @@ func (c Client) authURL(redirect string, opts SignInOptions, state, verifier str
 }
 
 // generateState returns a fresh sign-in state: 32 random bytes from
-// crypto/rand, hex encoded.
-func generateState() (string, error) {
+// crypto/rand, hex encoded. rand.Read never returns an error (it crashes the
+// program when the system's random source fails), so the state has no failure
+// to carry.
+func generateState() string {
 	var buf [stateEntropy]byte
 
-	if _, err := rand.Read(buf[:]); err != nil {
-		return "", fmt.Errorf("generate state: %w", err)
-	}
+	_, _ = rand.Read(buf[:])
 
-	return hex.EncodeToString(buf[:]), nil
+	return hex.EncodeToString(buf[:])
 }
 
 // MatchesSignIn reports whether state matches the stored sign-in record,
@@ -153,12 +150,13 @@ func MatchesSignIn(ctx context.Context, store Store, state string) bool {
 
 // ParseRedirect extracts the authorization code and state from the redirect
 // address Google sent the browser to: a full URL or a bare query string,
-// with percent escaped values decoded. A missing code or state is a sentinel
-// error that names the whole address.
+// with percent escaped values decoded. An address without a code or state, or
+// one that cannot be parsed, is a sentinel error that names the whole
+// address.
 func ParseRedirect(redirectURL string) (string, string, error) {
 	parsed, err := url.Parse(redirectURL)
 	if err != nil {
-		return "", "", fmt.Errorf("parse redirect URL: %w", err)
+		return "", "", fmt.Errorf("%w: %s: %w", ErrRedirectNoCode, redirectURL, err)
 	}
 
 	code := parsed.Query().Get("code")

@@ -15,6 +15,7 @@ field SignInOptions.Scopes
 field SignInRecord.RedirectURI
 field SignInRecord.State
 field SignInRecord.Verifier
+func Cause
 func GrantRevoked
 func IsLoopbackHost
 func LoadClient
@@ -71,8 +72,11 @@ type SignIn
 type SignInOptions
 type SignInRecord
 type Store
+var ErrClientRejected
+var ErrCredentialsLoad
 var ErrExchange
 var ErrGrantRevoked
+var ErrLoopback
 var ErrNoCredentials
 var ErrNoGrant
 var ErrNoRedirectURI

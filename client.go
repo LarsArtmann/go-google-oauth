@@ -22,6 +22,19 @@ var googleEndpoint = oauth2.Endpoint{
 	TokenURL: "https://oauth2.googleapis.com/token", //#nosec G101 -- an address, not a credential
 }
 
+// The fixes for a credentials file no client can be loaded from, named in
+// the error so the operator reading it knows what to do next.
+const (
+	// credentialsFileHint names the fix for a credentials file that could not
+	// be read or decoded.
+	credentialsFileHint = "the file must be the client_secret.json downloaded from the Cloud Console"
+
+	// noCredentialsDetail names why a decoded credentials file is still
+	// unusable, and the fix.
+	noCredentialsDetail = "it has no installed or web entry, or an empty client_id or client_secret; " +
+		"download the file again from the Cloud Console"
+)
+
 // Client is a Google OAuth app as its Cloud Console credentials file
 // describes it: the credentials, the token endpoint, the client kind
 // (installed or web) and the registered redirect URIs.
@@ -57,16 +70,18 @@ type credentialsEntry struct {
 // LoadClient reads a Cloud Console credentials file (client_secret.json) and
 // returns the client it describes. An installed (Desktop) entry wins over a
 // web entry when the file holds both. The first registered redirect URI is
-// the client's default redirect.
+// the client's default redirect. A file that cannot be read or decoded is
+// ErrCredentialsLoad, a decoded file without usable credentials is
+// ErrNoCredentials, and both name their fix.
 func LoadClient(path string) (Client, error) {
 	creds, err := os.ReadFile(path)
 	if err != nil {
-		return Client{}, fmt.Errorf("read credentials file %s: %w", path, err)
+		return Client{}, fmt.Errorf("%w: %w; %s", ErrCredentialsLoad, err, credentialsFileHint)
 	}
 
 	var file credentialsFile
 	if err := json.UnmarshalRead(bytes.NewReader(creds), &file); err != nil {
-		return Client{}, fmt.Errorf("decode credentials file %s: %w", path, err)
+		return Client{}, fmt.Errorf("%w: decode %s: %w; %s", ErrCredentialsLoad, path, err, credentialsFileHint)
 	}
 
 	installed := true
@@ -78,7 +93,7 @@ func LoadClient(path string) (Client, error) {
 	}
 
 	if entry == nil || entry.ClientID == "" || entry.ClientSecret == "" {
-		return Client{}, fmt.Errorf("%w: %s", ErrNoCredentials, path)
+		return Client{}, fmt.Errorf("%w in %s: %s", ErrNoCredentials, path, noCredentialsDetail)
 	}
 
 	return Client{

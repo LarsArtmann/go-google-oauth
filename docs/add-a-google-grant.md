@@ -31,7 +31,8 @@ go get github.com/larsartmann/go-google-oauth
 A `Client` is a Google OAuth app as its Cloud Console credentials file
 describes it. `LoadClient` reads the file and returns the client; an
 `installed` (Desktop) record wins over `web` when the file holds both.
-No usable record is `ErrNoCredentials`.
+A file that cannot be read or decoded is `ErrCredentialsLoad`, and a decoded
+file without a usable record is `ErrNoCredentials`; both name their fix.
 
 `CallbackFor` returns the redirect URI Google may send the browser back to,
 or `""` when the operator must paste the redirect address. The rules:
@@ -183,29 +184,39 @@ if err != nil {
 ```
 
 A refresh answered with `invalid_grant` surfaces as `ErrGrantRevoked`
-through the returned error; network errors are not revocations.
+through the returned error, one answered `invalid_client` or
+`unauthorized_client` as `ErrClientRejected`; network errors are neither.
 
 ## Error contract
 
 Failures are stdlib sentinel errors; match them with `errors.Is`, never by
-message text. Every failure class has one:
+message text. Every failure of a flow carries exactly one:
 
+- `ErrCredentialsLoad`: the credentials file could not be read or decoded.
 - `ErrNoCredentials`: no usable credentials in the file, or a zero Client.
 - `ErrNoScopes`: a sign-in was requested without scopes.
 - `ErrNoRedirectURI`: no redirect: no qualifying callback, no default.
+- `ErrLoopback`: the loopback sign-in could not run or finish.
 - `ErrNoGrant`: the store holds no readable grant.
 - `ErrGrantRevoked`: a refresh answered `invalid_grant`.
+- `ErrClientRejected`: a refresh answered `invalid_client` or `unauthorized_client`.
 - `ErrExchange`: Google refused or failed the code exchange.
 - `ErrStoreWrite`: a store write failed: record, grant, or refresh persist.
 - `ErrNoRefreshToken`: Google issued no refresh token.
 - `ErrNoSignIn`: no readable sign-in record: absent or corrupt.
 - `ErrStaleSignIn`: the redirect's state does not match the record.
-- `ErrRedirectNoCode`: the redirect address carries no code.
+- `ErrRedirectNoCode`: no code can be read from the redirect address.
 - `ErrRedirectNoState`: the redirect address carries no state.
 
+Two seams answer without a sentinel by design: a `Store` answers its own
+error (the flow wraps it), and a refresh failure that is neither revoked nor
+refused is transient, so a caller may retry it.
+
 Most sentinels keep their cause, so `errors.Is` on the cause works too (a
-missing grant file is also `fs.ErrNotExist`). `GrantRevoked(err)` is
-shorthand for `errors.Is(err, ErrGrantRevoked)`.
+missing grant file is also `fs.ErrNotExist`). A sentinel and its cause are
+joined, so `errors.Unwrap` opens nothing: `Cause(err, sentinel)` hands the
+cause to a caller that re-wraps it. `GrantRevoked(err)` is shorthand for
+`errors.Is(err, ErrGrantRevoked)`.
 
 Each application maps the sentinels at its own boundary; the library raises
 them, you decide what they mean for your users:
@@ -215,11 +226,22 @@ func classify(err error) string {
 	switch {
 	case errors.Is(err, googleoauth.ErrGrantRevoked):
 		return "run a fresh sign-in"
+	case errors.Is(err, googleoauth.ErrClientRejected):
+		return "fix the OAuth client in the Cloud Console"
 	case errors.Is(err, googleoauth.ErrNoGrant):
 		return "no grant yet; sign in first"
 	default:
 		return "retry later"
 	}
+}
+
+func rewrap(err error) error {
+	if errors.Is(err, googleoauth.ErrExchange) {
+		return fmt.Errorf("exchange the authorization code: %w",
+			googleoauth.Cause(err, googleoauth.ErrExchange))
+	}
+
+	return err
 }
 ```
 

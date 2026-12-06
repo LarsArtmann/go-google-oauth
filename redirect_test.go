@@ -28,7 +28,7 @@ func runParseCase(t *testing.T, tt redirectCase) {
 	case err != nil && tt.wantErr == nil && tt.wantText == "":
 		t.Fatalf("ParseRedirect(%s) failed: %v", tt.redirectURL, err)
 	case tt.wantErr != nil:
-		assertError(t, err, tt.wantErr, nil, tt.redirectURL)
+		assertError(t, err, tt.wantErr, nil, tt.redirectURL, tt.wantText)
 	case tt.wantText != "":
 		assertError(t, err, nil, nil, tt.wantText)
 	case code != tt.wantCode || state != tt.wantState:
@@ -44,7 +44,10 @@ func TestParseRedirect(t *testing.T) {
 		{name: "bare query string", redirectURL: "?code=4%2Fabc&state=s%2B1", wantCode: "4/abc", wantState: "s+1"},
 		{name: "missing code", redirectURL: "http://localhost/?state=abc", wantErr: googleoauth.ErrRedirectNoCode},
 		{name: "missing state", redirectURL: "http://localhost/?code=abc", wantErr: googleoauth.ErrRedirectNoState},
-		{name: "unparseable", redirectURL: "http://localhost/?code=a&state=b\x00", wantText: "parse redirect URL"},
+		{
+			name: "unparseable", redirectURL: "http://localhost/?code=a&state=b\x00",
+			wantErr: googleoauth.ErrRedirectNoCode, wantText: "parse",
+		},
 	}
 
 	for _, tt := range tests {

@@ -80,7 +80,8 @@ if err != nil {
 ### Work with the grant
 
 `LoadGrant` turns the stored token into a client that refreshes and
-persists; `GrantRevoked` names the one failure only a fresh sign-in fixes.
+persists; `GrantRevoked` names the one failure only a fresh sign-in fixes,
+and `ErrClientRejected` the one fixed in the Cloud Console.
 
 ```go
 client, err := googleoauth.LoadClient(os.Getenv("GOOGLE_CREDENTIALS"))
@@ -108,6 +109,12 @@ if err != nil {
 		log.Fatal("grant revoked; run a fresh sign-in")
 	}
 
+	// A client Google rejects is fixed in the Cloud Console; Cause hands over
+	// Google's answer beside the sentinel.
+	if errors.Is(err, googleoauth.ErrClientRejected) {
+		log.Fatalf("Google rejected the OAuth client: %v", googleoauth.Cause(err, googleoauth.ErrClientRejected))
+	}
+
 	log.Fatalf("request failed: %v", err)
 }
 
@@ -118,6 +125,92 @@ _ = response.Body.Close()
 if err != nil {
 	log.Fatalf("read response: %v", err)
 }
+```
+
+### Run the whole flow without Google
+
+`go test` runs this block. The only stand-in is the token endpoint: the
+authorization URL is read with `googletest.ParseAuthURL` and the browser's
+redirect is built with `googletest.RedirectURL`, so no consent screen and no
+browser take part. The token answers expire after one second, so the first
+token the grant hands out is already a refreshed one.
+
+```go
+dir, err := os.MkdirTemp("", "googleoauth-example")
+if err != nil {
+	log.Fatalf("create temp dir: %v", err)
+}
+
+defer func() { _ = os.RemoveAll(dir) }()
+
+google := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+	accessToken := "access-1"
+
+	if request.FormValue("grant_type") == "refresh_token" {
+		accessToken = "access-2"
+	}
+
+	writer.Header().Set("Content-Type", "application/json")
+
+	answer := `{"access_token":%q,"token_type":"Bearer","expires_in":1,"refresh_token":"refresh-1"}`
+
+	fmt.Fprintf(writer, answer, accessToken)
+}))
+defer google.Close()
+
+credentials := filepath.Join(dir, "client_secret.json")
+
+secret := `{"installed":{"client_id":"example-client","client_secret":"example-secret","auth_uri":"` +
+	google.URL + `/auth","token_uri":"` + google.URL + `/token","redirect_uris":["http://127.0.0.1"]}}`
+
+err = os.WriteFile(credentials, []byte(secret), 0o600)
+if err != nil {
+	log.Fatalf("write credentials: %v", err)
+}
+
+client, err := googleoauth.LoadClient(credentials)
+if err != nil {
+	log.Fatalf("load credentials: %v", err)
+}
+
+store := googleoauth.NewFileStore(filepath.Join(dir, "google-token.json"))
+
+signin, err := client.BeginSignIn(context.Background(), store, googleoauth.SignInOptions{
+	Scopes:      []string{"https://www.googleapis.com/auth/gmail.modify"},
+	CallbackURL: "http://127.0.0.1:8080",
+})
+if err != nil {
+	log.Fatalf("begin sign-in: %v", err)
+}
+
+issued, err := googletest.ParseAuthURL(signin.AuthURL)
+if err != nil {
+	log.Fatalf("parse authorization URL: %v", err)
+}
+
+if issued.Challenge == "" {
+	log.Fatal("the authorization URL carries no PKCE challenge")
+}
+
+err = client.CompleteSignIn(context.Background(), store, googletest.RedirectURL(issued, "4/0AQSTg"))
+if err != nil {
+	log.Fatalf("complete sign-in: %v", err)
+}
+
+grant, err := client.LoadGrant(context.Background(), store)
+if err != nil {
+	log.Fatalf("load grant: %v", err)
+}
+
+token, err := grant.TokenSource().Token()
+if err != nil {
+	log.Fatalf("get token: %v", err)
+}
+
+fmt.Println("signed in; the expired access token was refreshed to", token.AccessToken)
+
+// Output:
+// signed in; the expired access token was refreshed to access-2
 ```
 
 ## API
@@ -144,7 +237,8 @@ if err != nil {
 | `Grant.HTTPClient`                               | an `*http.Client` that adds the token to every request                                                                                        |
 | `Grant`                                          | carries `OnPersistFailure`, the hook for a persist that failed                                                                                |
 | `GrantRevoked`                                   | reports a refresh answered with `invalid_grant`                                                                                               |
-| the twelve `Err*` sentinels                      | see the error contract below                                                                                                                  |
+| `Cause`                                          | the cause travelling beside a sentinel, for a caller that re-wraps it                                                                         |
+| the fifteen `Err*` sentinels                     | see the error contract below                                                                                                                  |
 | `googletest.NewTokenServer`                      | starts the fake Google; closed by `tb.Cleanup`                                                                                                |
 | `googletest.WriteCredentials`                    | writes the fixture credentials file for `LoadClient`                                                                                          |
 | `googletest.TokenServer`                         | fake endpoint: `Endpoint`, `BindCode`, `Revoke`, `FailWith`, `WithholdRefreshToken`, records `Exchanges`, `Refreshes`, `Issued`, field `HTTP` |
@@ -153,28 +247,43 @@ if err != nil {
 
 ## Error contract
 
-Failures are twelve stdlib sentinels, classified with `errors.Is`, never by
+Failures are fifteen stdlib sentinels, classified with `errors.Is`, never by
 message text. A sentinel and its cause travel together, so `errors.As`
-reaches the cause (`*oauth2.RetrieveError`, `fs.ErrNotExist`, the store's own error).
+reaches the cause (`*oauth2.RetrieveError`, `fs.ErrNotExist`, the store's own error),
+and `Cause(err, sentinel)` hands that cause to a caller that re-wraps it into
+its own error.
 
-| Sentinel             | Reports                                                                        |
-| -------------------- | ------------------------------------------------------------------------------ |
-| `ErrNoCredentials`   | no usable credentials: no `installed` or `web` entry, or an empty id or secret |
-| `ErrNoScopes`        | a sign-in without scopes                                                       |
-| `ErrNoRedirectURI`   | no redirect anywhere: no automatic callback and no registered default          |
-| `ErrNoGrant`         | the store holds no readable grant (cause kept)                                 |
-| `ErrGrantRevoked`    | a token refresh answered `invalid_grant`; only a fresh sign-in fixes it        |
-| `ErrExchange`        | Google refused or failed the code exchange (cause kept)                        |
-| `ErrNoRefreshToken`  | consent returned no refresh token, so nothing renewable is stored              |
-| `ErrNoSignIn`        | the store holds no readable sign-in record, absent or corrupt (cause kept)     |
-| `ErrStaleSignIn`     | the redirect's state does not match the record                                 |
-| `ErrStoreWrite`      | a store write failed: the record or the grant (cause kept)                     |
-| `ErrRedirectNoCode`  | the redirect address carries no code                                           |
-| `ErrRedirectNoState` | the redirect address carries no state                                          |
+| Sentinel             | Reports                                                                                         |
+| -------------------- | ----------------------------------------------------------------------------------------------- |
+| `ErrCredentialsLoad` | the credentials file could not be read or decoded (cause kept)                                  |
+| `ErrNoCredentials`   | no usable credentials: a zero `Client`, no `installed` or `web` entry, or an empty id or secret |
+| `ErrNoScopes`        | a sign-in without scopes                                                                        |
+| `ErrNoRedirectURI`   | no redirect anywhere: no automatic callback and no registered default                           |
+| `ErrLoopback`        | the loopback sign-in could not run or finish (cause kept)                                       |
+| `ErrNoGrant`         | the store holds no readable grant (cause kept)                                                  |
+| `ErrGrantRevoked`    | a token refresh answered `invalid_grant`; only a fresh sign-in fixes it                         |
+| `ErrClientRejected`  | a token refresh answered `invalid_client` or `unauthorized_client`; a sign-in does not fix it   |
+| `ErrExchange`        | Google refused or failed the code exchange (cause kept)                                         |
+| `ErrNoRefreshToken`  | consent returned no refresh token, so nothing renewable is stored                               |
+| `ErrNoSignIn`        | the store holds no readable sign-in record, absent or corrupt (cause kept)                      |
+| `ErrStaleSignIn`     | the redirect's state does not match the record; begin a new sign-in                             |
+| `ErrStoreWrite`      | a store write failed: the record or the grant (cause kept)                                      |
+| `ErrRedirectNoCode`  | no code can be read from the redirect address (cause kept when it cannot be parsed)             |
+| `ErrRedirectNoState` | the redirect address carries no state                                                           |
 
-`CompleteSignInWithCode` has a closed taxonomy: every failure is exactly one
-of `ErrNoSignIn`, `ErrStaleSignIn`, `ErrExchange`, `ErrNoRefreshToken` or
-`ErrStoreWrite`; a stale or forged state leaves the record in place.
+Every failure of a flow carries exactly one package sentinel (a nil `Store`
+has its own, unexported): `LoadClient` answers `ErrCredentialsLoad` or
+`ErrNoCredentials`, `RunLoopbackSignIn` answers `ErrLoopback` or the sentinel
+of the step that failed, and `CompleteSignInWithCode` has a closed taxonomy:
+every failure is exactly one of `ErrNoSignIn`, `ErrStaleSignIn`,
+`ErrExchange`, `ErrNoRefreshToken` or `ErrStoreWrite`; a stale or forged
+state leaves the record in place.
+
+A failed refresh is `ErrGrantRevoked` (sign in again), `ErrClientRejected`
+(fix the OAuth client) or neither: a transport error or any other answer is
+transient, and a caller may retry it. Two seams answer without a sentinel by
+design: a `Store` answers its own error (the flow wraps it), and a failed
+persist reaches `OnPersistFailure` instead of the caller.
 
 ## Security notes
 

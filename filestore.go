@@ -24,6 +24,10 @@ const (
 // stateFileSuffix extends the token path to the sign-in record path.
 const stateFileSuffix = ".state"
 
+// freshSignInHint names the fix for a missing or corrupt grant or sign-in
+// record.
+const freshSignInHint = "a fresh sign-in writes a new one"
+
 // errNilGrant reports a SaveGrant call with a nil token, which must not
 // replace a stored grant with a worthless file.
 var errNilGrant = errors.New("googleoauth: cannot save a nil grant")
@@ -51,14 +55,14 @@ func NewFileStore(tokenPath string) FileStore {
 func (s FileStore) LoadGrant(ctx context.Context) (*oauth2.Token, error) {
 	file, err := os.Open(s.tokenPath)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %w", ErrNoGrant, err)
+		return nil, fmt.Errorf("%w: %w; %s", ErrNoGrant, err, freshSignInHint)
 	}
 
 	defer func() { _ = file.Close() }()
 
 	var token oauth2.Token
 	if err := json.UnmarshalRead(file, &token); err != nil {
-		return nil, fmt.Errorf("%w: %w", ErrNoGrant, err)
+		return nil, fmt.Errorf("%w: %w; %s", ErrNoGrant, err, freshSignInHint)
 	}
 
 	return &token, nil
@@ -92,7 +96,7 @@ func (s FileStore) SaveGrant(ctx context.Context, token *oauth2.Token) error {
 func (s FileStore) LoadSignIn(ctx context.Context) (SignInRecord, error) {
 	body, err := os.ReadFile(s.recordPath())
 	if err != nil {
-		return SignInRecord{}, fmt.Errorf("%w: %w", ErrNoSignIn, err)
+		return SignInRecord{}, fmt.Errorf("%w: %w; %s", ErrNoSignIn, err, freshSignInHint)
 	}
 
 	trimmed := strings.TrimSpace(string(body))
@@ -102,7 +106,7 @@ func (s FileStore) LoadSignIn(ctx context.Context) (SignInRecord, error) {
 
 	var record SignInRecord
 	if err := json.UnmarshalRead(strings.NewReader(trimmed), &record); err != nil {
-		return SignInRecord{}, fmt.Errorf("%w: decode sign-in record: %w", ErrNoSignIn, err)
+		return SignInRecord{}, fmt.Errorf("%w: decode sign-in record: %w; %s", ErrNoSignIn, err, freshSignInHint)
 	}
 
 	return record, nil

@@ -1,14 +1,22 @@
 package googleoauth
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+)
 
 // Sentinel errors of the package. Test for them with errors.Is; when a
 // sentinel has a cause, both travel together, wrapped with two %w verbs, so
-// the cause stays inspectable.
+// the cause stays inspectable and Cause hands it to a caller that re-wraps
+// it into its own error.
 var (
-	// ErrNoCredentials reports no usable client credentials: the file holds
-	// no installed or web entry, its client_id or client_secret is empty, or
-	// the Client is zero.
+	// ErrCredentialsLoad reports that the credentials file could not be read
+	// or decoded. The cause (a file error or a decode error) is kept.
+	ErrCredentialsLoad = errors.New("googleoauth: credentials file could not be loaded")
+
+	// ErrNoCredentials reports no usable client credentials: a zero Client,
+	// or a decoded file with no installed or web entry or an empty client_id
+	// or client_secret.
 	ErrNoCredentials = errors.New("googleoauth: no usable client credentials")
 
 	// ErrNoScopes reports that a sign-in was requested without scopes.
@@ -19,6 +27,13 @@ var (
 	// registers no default redirect URI.
 	ErrNoRedirectURI = errors.New("googleoauth: no redirect URI available")
 
+	// ErrLoopback reports that the loopback sign-in could not run or finish:
+	// the redirect listener could not be bound, the sign-in URL could not be
+	// printed, the redirect server failed, or the caller's context ended
+	// first. The cause is kept, so an ended context still answers
+	// errors.Is with context.Canceled or context.DeadlineExceeded.
+	ErrLoopback = errors.New("googleoauth: loopback sign-in failed")
+
 	// ErrNoGrant reports that the store holds no readable grant. The cause
 	// (why the grant is unreadable) is kept.
 	ErrNoGrant = errors.New("googleoauth: no stored grant")
@@ -27,6 +42,12 @@ var (
 	// the user or Google revoked the grant. The cause, an
 	// *oauth2.RetrieveError, is kept.
 	ErrGrantRevoked = errors.New("googleoauth: grant revoked")
+
+	// ErrClientRejected reports that Google refused the OAuth client: a
+	// token refresh answered invalid_client or unauthorized_client. The
+	// cause, an *oauth2.RetrieveError, is kept. Unlike ErrGrantRevoked, a
+	// fresh sign-in does not fix it.
+	ErrClientRejected = errors.New("googleoauth: Google rejected the OAuth client")
 
 	// ErrExchange reports that Google refused or could not finish the
 	// authorization code exchange. The cause, an *oauth2.RetrieveError or a
@@ -39,19 +60,21 @@ var (
 	ErrStoreWrite = errors.New("googleoauth: store write failed")
 
 	// ErrNoRefreshToken reports that Google returned a token without a
-	// refresh token, so the grant cannot renew itself.
-	ErrNoRefreshToken = errors.New("googleoauth: no refresh token issued")
+	// refresh token, so the grant cannot renew itself. Nothing is stored.
+	ErrNoRefreshToken = errors.New("googleoauth: no refresh token issued; the stored grant is left untouched")
 
 	// ErrNoSignIn reports that the store holds no readable sign-in record.
 	// The cause (why the record is unreadable) is kept.
 	ErrNoSignIn = errors.New("googleoauth: no sign-in record")
 
 	// ErrStaleSignIn reports that a redirect's state does not match the
-	// stored sign-in record.
-	ErrStaleSignIn = errors.New("googleoauth: stale sign-in state")
+	// stored sign-in record. The record is left in place; a new sign-in
+	// mints the state its own redirect carries.
+	ErrStaleSignIn = errors.New("googleoauth: stale sign-in state; begin a new sign-in and use its redirect")
 
-	// ErrRedirectNoCode reports that a redirect address carries no
-	// authorization code.
+	// ErrRedirectNoCode reports that no authorization code can be read from
+	// a redirect address: the parameter is absent, the sign-in was declined,
+	// or the address cannot be parsed. The parse cause is kept.
 	ErrRedirectNoCode = errors.New("googleoauth: redirect carries no code")
 
 	// ErrRedirectNoState reports that a redirect address carries no state.
@@ -62,8 +85,35 @@ var (
 // mistake is an error, never a nil dereference inside the library.
 var errNilStore = errors.New("googleoauth: store is nil")
 
+// errZeroClient answers the entry points that receive a zero Client: the
+// ErrNoCredentials a caller fixes in code, not in the Cloud Console.
+var errZeroClient = fmt.Errorf("%w: the Client is zero; load one with LoadClient", ErrNoCredentials)
+
 // GrantRevoked reports whether err stems from a revoked grant: a token
 // refresh that Google answered with invalid_grant.
 func GrantRevoked(err error) bool {
 	return errors.Is(err, ErrGrantRevoked)
+}
+
+// Cause returns the cause that travels beside sentinel in err, so a caller
+// can re-wrap the cause into its own error without the sentinel. A sentinel
+// and its cause are joined with two %w verbs, which errors.Unwrap does not
+// open: the first joined element that is not sentinel is the cause, however
+// many plain wraps sit above the join. An error that carries no cause beside
+// sentinel (nil, a bare sentinel, an unrelated error) is returned itself.
+func Cause(err, sentinel error) error {
+	for current := err; current != nil; current = errors.Unwrap(current) {
+		joined, isJoin := current.(interface{ Unwrap() []error })
+		if !isJoin || !errors.Is(current, sentinel) {
+			continue
+		}
+
+		for _, element := range joined.Unwrap() {
+			if !errors.Is(element, sentinel) {
+				return element
+			}
+		}
+	}
+
+	return err
 }

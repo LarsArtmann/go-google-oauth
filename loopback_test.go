@@ -234,7 +234,7 @@ func TestRunLoopbackSignInTimeout(t *testing.T) {
 	awaitAuthURL(t, out)
 	cancel()
 
-	assertError(t, <-errc, nil, context.Canceled, "wait for the sign-in redirect")
+	assertError(t, <-errc, googleoauth.ErrLoopback, context.Canceled, "wait for the sign-in redirect")
 	assertMissing(t, tokenPath+".state", true)
 }
 
@@ -244,7 +244,7 @@ func TestRunLoopbackSignInPrintFailure(t *testing.T) {
 	writer := &failingWriter{}
 	_, _, tokenPath, errc := startLoopback(t, signOpts(""), writer)
 
-	assertError(t, <-errc, errWriteFailed, nil, "print sign-in URL")
+	assertError(t, <-errc, googleoauth.ErrLoopback, errWriteFailed, "print sign-in URL")
 
 	// The deferred shutdown ran inside the flow goroutine before it sent the error, and it
 	// closes the listener before it clears the record: the cleared record proves the listener

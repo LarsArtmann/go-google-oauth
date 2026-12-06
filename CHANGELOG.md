@@ -14,9 +14,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `go get github.com/larsartmann/go-google-oauth@v0.1.0` builds a program that
   imports both packages and passes `go mod verify`, CI is green on the tagged
   commit, pkg.go.dev renders both packages, and the GitHub release is published.
+- `Cause(err, sentinel)`: the cause travelling beside a sentinel in a
+  two-`%w` join, seen through any plain wraps above it (an `*http.Client`
+  error, for example); it replaces the private cause-digging helpers the
+  consumers wrote against the join shape.
+- Three sentinels for failures that carried none: `ErrCredentialsLoad` (the
+  credentials file cannot be read or decoded), `ErrLoopback` (the loopback
+  sign-in could not run or finish: bind, print, redirect server, or an ended
+  context) and `ErrClientRejected` (a refresh answered `invalid_client` or
+  `unauthorized_client`; unlike a dead grant, a sign-in does not fix it).
 
 ### Changed
 
+- Every operator-facing failure names its fix after the cause: a revoked
+  grant (`a fresh sign-in restores it`, with the 7-day Testing expiry), a
+  refused client, a missing or corrupt grant or sign-in record, an unusable
+  credentials file, a stale state, and a zero `Client` (which now says so
+  instead of reading like a bad credentials file).
+- `ParseRedirect` answers an address that cannot be parsed with
+  `ErrRedirectNoCode` (the parse cause kept) instead of an unclassified
+  error.
+- A refresh Google answers `invalid_client` or `unauthorized_client` now
+  carries `ErrClientRejected`; it was returned unchanged.
+- `generateState` no longer returns an error: `crypto/rand.Read` never does
+  (it crashes the program when the system's random source fails).
+- The exported surface grows by the four names above; the freeze oracle is
+  re-frozen. No existing name changed or moved, so this is additive.
 - `github.com/larsartmann/go-atomic-write` moves from v0.6.2 to v0.7.0
   (Dependabot pull request #1; the file store writes through it, and the
   suite, lint and coverage are green on the bump).

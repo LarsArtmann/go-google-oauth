@@ -31,3 +31,14 @@ security contact without disclosing vulnerability details.
 
 Reports are acknowledged within two business days and triaged within five.
 Please allow reasonable time for investigation and coordinated disclosure.
+
+## The sign-in record file
+
+During a sign-in, `FileStore` keeps the record beside the token file at
+`<token file>.state`: plaintext JSON with the `state`, PKCE `verifier`, and
+redirect URI, written atomically with mode 0600 into a directory created
+with mode 0700. The verifier is a secret for the sign-in's lifetime: a
+reader can complete the callback with an intercepted code. The record is
+single use, deleted once the state matches at completion; no expiry
+applies. Callers must keep the token directory private to the service
+user, mode 0700, on a filesystem that honours permissions.

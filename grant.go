@@ -34,7 +34,7 @@ type Grant struct {
 // fs.ErrNotExist).
 func (c Client) LoadGrant(ctx context.Context, store Store) (Grant, error) {
 	if c.id == "" {
-		return Grant{}, ErrNoCredentials
+		return Grant{}, errZeroClient
 	}
 
 	if store == nil {
@@ -220,14 +220,33 @@ func (s *persistingTokenSource) changed(token *oauth2.Token) bool {
 		!token.Expiry.Equal(s.last.Expiry)
 }
 
-// classifyRefreshError marks a refresh that Google answered with
-// invalid_grant as ErrGrantRevoked (the RetrieveError cause is kept) and
-// returns every other error unchanged: network failures, slow_down and
-// invalid_client are not revoked grants.
+// The fixes for the two ways Google refuses a refresh, named in the error.
+const (
+	// revokedHint names the fix for a dead grant.
+	revokedHint = "a fresh sign-in restores it (a Desktop client's consent expires after 7 days " +
+		"while the app is in Testing status)"
+
+	// rejectedHint names the fix for a client Google refuses.
+	rejectedHint = "check the OAuth client in the Cloud Console"
+)
+
+// classifyRefreshError marks a refresh by what Google answered: invalid_grant
+// is ErrGrantRevoked, invalid_client and unauthorized_client are
+// ErrClientRejected, and the RetrieveError cause is kept. Every other error
+// is returned unchanged: network failures and slow_down are neither, and a
+// caller may retry them.
 func classifyRefreshError(err error) error {
-	if retrieve, ok := errors.AsType[*oauth2.RetrieveError](err); ok && retrieve.ErrorCode == "invalid_grant" {
-		return fmt.Errorf("%w: %w", ErrGrantRevoked, err)
+	retrieve, ok := errors.AsType[*oauth2.RetrieveError](err)
+	if !ok {
+		return err
 	}
 
-	return err
+	switch retrieve.ErrorCode {
+	case "invalid_grant":
+		return fmt.Errorf("%w: %w; %s", ErrGrantRevoked, err, revokedHint)
+	case "invalid_client", "unauthorized_client":
+		return fmt.Errorf("%w: %w; %s", ErrClientRejected, err, rejectedHint)
+	default:
+		return err
+	}
 }

@@ -25,6 +25,7 @@ their private repositories, so this public file names none of them.
 go test -race -count=1 ./...
 go vet ./...
 golangci-lint run ./...
+erraudit lint ./... --max --disable stdlib_constructor --disable generic_return  # strict audit; exit 0 is the gate
 go test -count=1 ./... -coverprofile=coverage.out -covermode=atomic && go tool cover -func=coverage.out | tail -1  # coverage; floor 90%
 dprint check .  # markdown format gate (fmt to fix)
 govulncheck ./...
@@ -36,7 +37,7 @@ govulncheck ./...
 | --------------------------- | ------------------------------------------------------------------------------ |
 | `doc.go`                    | the package doc: the flow's four parts and the deliberate non-goals            |
 | `client.go`                 | `LoadClient`, `CallbackFor`, `IsLoopbackHost`, endpoint resolution             |
-| `errors.go`                 | the twelve package sentinels and `GrantRevoked`                                |
+| `errors.go`                 | the fifteen package sentinels, `GrantRevoked` and `Cause`                      |
 | `store.go`                  | the `Store` interface and `SignInRecord`                                       |
 | `filestore.go`              | `FileStore` and the on-disk formats                                            |
 | `signin.go`                 | `BeginSignIn`, `MatchesSignIn`, `ParseRedirect`, `CompleteSignIn*`             |
@@ -85,15 +86,31 @@ govulncheck ./...
   block; match them with `errors.Is`.
 - Wrapping keeps the cause (`fmt.Errorf("...: %w", err)`); a sentinel and its
   cause travel together via two `%w`
-  (`fmt.Errorf("%w: %w", ErrNoGrant, err)`).
+  (`fmt.Errorf("%w: %w", ErrNoGrant, err)`), and `Cause(err, sentinel)`
+  hands that cause to a consumer that re-wraps it. A sentinel join must stay
+  the outermost error of a failure: plain wraps above it are fine, a second
+  join on top makes `Cause` answer its sibling instead.
+- Every failure of a flow carries exactly one package sentinel:
+  `LoadClient` answers `ErrCredentialsLoad` or `ErrNoCredentials`,
+  `ParseRedirect` answers `ErrRedirectNoCode` or `ErrRedirectNoState`,
+  `RunLoopbackSignIn` answers `ErrLoopback` or the sentinel of the step that
+  failed, and a sign-in that cannot complete is `ErrNoSignIn` (absent or
+  corrupt record; the cause tells which), `ErrStaleSignIn`, `ErrExchange`,
+  `ErrNoRefreshToken` or `ErrStoreWrite`.
+- Two seams answer without a sentinel by design: a `Store` answers its own
+  error (the flow wraps it), and a failed refresh that is neither
+  `ErrGrantRevoked` nor `ErrClientRejected` is transient (a transport error,
+  `slow_down`, any other answer) and a caller may retry it.
 - `ErrGrantRevoked` is produced only for `invalid_grant` from an
-  `*oauth2.RetrieveError`; network errors, `slow_down`, and `invalid_client`
-  are not revocations.
-- Every failure class has a sentinel: a sign-in that cannot complete is
-  `ErrNoSignIn` (absent or corrupt record; the cause tells which),
-  `ErrStaleSignIn`, `ErrExchange`, `ErrNoRefreshToken` or `ErrStoreWrite`; a
-  failed refresh is `ErrGrantRevoked` or something else. Consumers classify
-  by sentinel, never by message text.
+  `*oauth2.RetrieveError`; `ErrClientRejected` only for `invalid_client` and
+  `unauthorized_client` from one. Network errors and `slow_down` are neither.
+- An operator-facing failure names its fix after the cause, held in a named
+  constant beside the wrap site (`revokedHint`, `freshSignInHint`).
+  Consumers classify by sentinel, never by message text.
+- Plain `erraudit lint --max` fails by design: `--max` also enables the
+  `stdlib_constructor` check (it assumes samber/oops) and `generic_return`;
+  both contradict this contract and the closed dependency set, so the strict
+  audit disables exactly those two.
 
 ## Non-negotiable guardrails
 

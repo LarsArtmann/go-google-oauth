@@ -39,7 +39,9 @@ type loopbackReceiver struct {
 // sign-in for that address, prints the authorization URL for the user to
 // open in a browser, and waits for Google's redirect to complete the
 // sign-in. It returns when the redirect arrived (granted or declined), the
-// redirect server failed, or ctx was done. Every exit shuts the server
+// redirect server failed, or ctx was done: a receiver that could not run or
+// finish is ErrLoopback, a declined sign-in is ErrRedirectNoCode, and the
+// completion answers its own sentinels. Every exit shuts the server
 // down, closes the listener and clears the store's sign-in record: the
 // process that started the loopback sign-in is the only one that can finish
 // it, so no record may outlive the flow.
@@ -84,7 +86,7 @@ func bindLoopbackReceiver(ctx context.Context) (*loopbackReceiver, error) {
 
 	listener, err := listenConfig.Listen(ctx, "tcp", "127.0.0.1:0")
 	if err != nil {
-		return nil, fmt.Errorf("bind loopback redirect listener: %w", err)
+		return nil, fmt.Errorf("%w: bind loopback redirect listener: %w", ErrLoopback, err)
 	}
 
 	return &loopbackReceiver{ //nolint:exhaustruct_v5 // the server starts only after the sign-in URL is printed
@@ -128,9 +130,9 @@ func (r *loopbackReceiver) await(ctx context.Context, client Client, store Store
 
 		return client.CompleteSignInWithCode(ctx, store, code, state)
 	case err := <-r.serveErr:
-		return fmt.Errorf("loopback redirect server: %w", err)
+		return fmt.Errorf("%w: redirect server: %w", ErrLoopback, err)
 	case <-ctx.Done():
-		return fmt.Errorf("wait for the sign-in redirect: %w", ctx.Err())
+		return fmt.Errorf("%w: wait for the sign-in redirect: %w", ErrLoopback, ctx.Err())
 	}
 }
 
@@ -194,7 +196,7 @@ func loopbackPage(granted bool) string {
 // user can open it in a browser.
 func printSignInURL(out io.Writer, authURL string) error {
 	if _, err := fmt.Fprintf(out, "Open this URL in a browser and grant access:\n\n%s\n\n", authURL); err != nil {
-		return fmt.Errorf("print sign-in URL: %w", err)
+		return fmt.Errorf("%w: print sign-in URL: %w", ErrLoopback, err)
 	}
 
 	return nil

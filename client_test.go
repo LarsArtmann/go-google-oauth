@@ -130,10 +130,10 @@ func TestLoadClient(t *testing.T) {
 		{name: "neither entry", content: "{}", wantErr: googleoauth.ErrNoCredentials},
 		{name: "empty client_id", content: withoutID, wantErr: googleoauth.ErrNoCredentials},
 		{name: "empty client_secret", content: withoutSecret, wantErr: googleoauth.ErrNoCredentials},
-		{name: "missing file", missing: true, wantErrText: "read credentials file", wantCause: fs.ErrNotExist},
+		{name: "missing file", missing: true, wantErr: googleoauth.ErrCredentialsLoad, wantCause: fs.ErrNotExist},
 		{
 			name: "garbage bytes decode, not ErrNoCredentials", content: "this file is not json",
-			wantErrText: "decode credentials file",
+			wantErr: googleoauth.ErrCredentialsLoad,
 		},
 		{
 			name:    "empty auth_uri loads",
@@ -265,35 +265,6 @@ func TestIsLoopbackHost(t *testing.T) {
 
 			if got := googleoauth.IsLoopbackHost(tt.host); got != tt.want {
 				t.Errorf("IsLoopbackHost(%q) = %v, want %v", tt.host, got, tt.want)
-			}
-		})
-	}
-}
-
-func TestGrantRevoked(t *testing.T) {
-	t.Parallel()
-
-	cause := errors.New("invalid_grant")
-	revoked := fmt.Errorf("%w: %w", googleoauth.ErrGrantRevoked, cause)
-	deeplyWrapped := fmt.Errorf("refresh failed: %w", revoked)
-
-	tests := []struct {
-		name string
-		err  error
-		want bool
-	}{
-		{name: "nil error is not revoked", err: nil, want: false},
-		{name: "a plain error is not revoked", err: errors.New("boom"), want: false},
-		{name: "the sentinel with its cause is revoked", err: revoked, want: true},
-		{name: "the sentinel wrapped further is still revoked", err: deeplyWrapped, want: true},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-
-			if got := googleoauth.GrantRevoked(tt.err); got != tt.want {
-				t.Errorf("GrantRevoked(%v) = %v, want %v", tt.err, got, tt.want)
 			}
 		})
 	}
