@@ -32,9 +32,11 @@ nothing here is a commitment until it is scoped and a consumer demands it.
 
 - One consumer CLI keeps its paste-based sign-in flow; it moves to
   `RunLoopbackSignIn` only if the owner asks for loopback there.
-- UI in the core: `googleoauth` stays a library of clients, files and errors.
-  Pages, components and templates belong to the applications or to an opt-in
-  sub-module.
+- UI beyond the courtesy pages: `googleoauth` stays a library of clients,
+  files and errors. The one page surface it owns is the fixed, script-free
+  courtesy document the loopback receiver answers the browser with (granted,
+  declined, no sign-in waiting); components, templates and any further page
+  belong to the applications or to an opt-in sub-module.
 - Event-sourcing coupling: this module imports no event-sourcing toolkit and
   emits no domain events. A revoked grant is an error the consumer observes;
   recording it as a fact is the consumer's job.

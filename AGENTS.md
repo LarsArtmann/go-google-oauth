@@ -33,21 +33,21 @@ govulncheck ./...
 
 ## Layout
 
-| File                        | Content                                                                        |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| `doc.go`                    | the package doc: the flow's four parts and the deliberate non-goals            |
-| `client.go`                 | `LoadClient`, `CallbackFor`, `IsLoopbackHost`, endpoint resolution             |
-| `errors.go`                 | the fifteen package sentinels, `GrantRevoked` and `Cause`                      |
-| `store.go`                  | the `Store` interface and `SignInRecord`                                       |
-| `filestore.go`              | `FileStore` and the on-disk formats                                            |
-| `signin.go`                 | `BeginSignIn`, `MatchesSignIn`, `ParseRedirect`, `CompleteSignIn*`             |
-| `grant.go`                  | `Grant`, the persisting token source, `LoadGrant`                              |
-| `loopback.go`               | `RunLoopbackSignIn`, the one-shot loopback receiver                            |
-| `googletest/googletest.go`  | the fake Google server: lifecycle, credentials, failure modes, recording       |
-| `googletest/tokenserver.go` | the token endpoint: PKCE-verified codes, grants, `ParseAuthURL`, `RedirectURL` |
-| `*_test.go`                 | the tests of both packages                                                     |
-| `api_freeze_test.go`        | pins the exact exported surface of `googleoauth` and `googletest`              |
-| `docs/`                     | `DOMAIN_LANGUAGE.md` and the guide `add-a-google-grant.md`                     |
+| File                        | Content                                                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `doc.go`                    | the package doc: the flow's four parts and the deliberate non-goals                                     |
+| `client.go`                 | `LoadClient`, `CallbackFor`, `IsLoopbackHost`, endpoint resolution                                      |
+| `errors.go`                 | the fifteen package sentinels, `GrantRevoked` and `Cause`                                               |
+| `store.go`                  | the `Store` interface and `SignInRecord`                                                                |
+| `filestore.go`              | `FileStore` and the on-disk formats                                                                     |
+| `signin.go`                 | `BeginSignIn`, `MatchesSignIn`, `ParseRedirect`, `CompleteSignIn*`                                      |
+| `grant.go`                  | `Grant`, the persisting token source, `LoadGrant`                                                       |
+| `loopback.go`               | `RunLoopbackSignIn`, the one-shot loopback receiver, and the courtesy pages it answers the browser with |
+| `googletest/googletest.go`  | the fake Google server: lifecycle, credentials, failure modes, recording                                |
+| `googletest/tokenserver.go` | the token endpoint: PKCE-verified codes, grants, `ParseAuthURL`, `RedirectURL`                          |
+| `*_test.go`                 | the tests of both packages                                                                              |
+| `api_freeze_test.go`        | pins the exact exported surface of `googleoauth` and `googletest`                                       |
+| `docs/`                     | `DOMAIN_LANGUAGE.md` and the guide `add-a-google-grant.md`                                              |
 
 ## On-disk contract (frozen)
 
