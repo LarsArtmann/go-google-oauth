@@ -85,6 +85,11 @@ var (
 // mistake is an error, never a nil dereference inside the library.
 var errNilStore = errors.New("googleoauth: store is nil")
 
+// errNilWriter answers a RunLoopbackSignIn call without a writer: the
+// sign-in URL must reach a user, so discarding it silently would leave the
+// flow waiting for a redirect nobody can trigger.
+var errNilWriter = errors.New("googleoauth: output writer is nil; pass a writer such as os.Stdout")
+
 // errZeroClient answers the entry points that receive a zero Client: the
 // ErrNoCredentials a caller fixes in code, not in the Cloud Console.
 var errZeroClient = fmt.Errorf("%w: the Client is zero; load one with LoadClient", ErrNoCredentials)
