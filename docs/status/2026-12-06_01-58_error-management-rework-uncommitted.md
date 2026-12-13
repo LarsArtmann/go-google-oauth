@@ -9,7 +9,8 @@ error handling rework of the `googleoauth` package.
 
 **Describes:** `git rev-parse --short HEAD` = `d29dcf8`, plus an uncommitted
 working tree of 18 modified files and 2 new test files (`git status --short`
-at report time). Nothing from this session is committed or pushed.
+at report time). ~~Nothing from this session is committed or pushed.~~
+Committed as `6da371a` and pushed; CI run 47606620793 passed on it.
 
 **Verified at report time, with fresh commands (every one exit 0):**
 
@@ -43,8 +44,9 @@ Consumer evidence: the three consumers' adapters were read with `rg` and
 - Two of the four `ErrLoopback` branches have no test: a failed listener bind
   and a failed redirect server. I found no way to force either from outside
   the package.
-- CI was not run on this change. Its jobs were mirrored locally (vet,
-  race with shuffle, coverage, dprint, lint). `erraudit` is not part of CI.
+- ~~CI was not run on this change.~~ done — CI run 47606620793 passed on
+  `6da371a`; its jobs were also mirrored locally (vet, race with shuffle,
+  coverage, dprint, lint). `erraudit` is not part of CI.
 - No message was exercised against real Google; every run used `googletest`.
 - The claims "every failure of a flow carries exactly one package sentinel"
   and "a second join on top makes `Cause` answer its sibling" are true by my
@@ -101,8 +103,8 @@ Consumer evidence: the three consumers' adapters were read with `rg` and
 
 ## a) FULLY DONE
 
-All of it is in the working tree, uncommitted, and passes the gates in the
-scope table.
+~~All of it is in the working tree, uncommitted,~~ Committed as `6da371a`,
+and it passes the gates in the scope table.
 
 | #  | What                                                                                                                                                                                                                                             | Where                                                  | Evidence                                                      |
 | -- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------- |
@@ -255,16 +257,17 @@ The six behaviour changes item 17 refers to:
 
 ## g) Questions I can not answer myself
 
-1. ~~**Names.** Keep all four (`Cause`, `ErrCredentialsLoad`, `ErrLoopback`,~~ done — answered: all four names kept and frozen at 6da371a
+1. ~~**Names.** Keep all four (`Cause`, `ErrCredentialsLoad`, `ErrLoopback`,~~
    ~~`ErrClientRejected`), or rename or drop any before a tag freezes them?~~
    ~~What I tried: naming by the package's existing style (`ErrStoreWrite`,~~
    ~~`ErrNoGrant`). Taste is not something I can look up. `ErrClientRejected`~~
-   ~~is the one no consumer asked for.~~
-2. **Release scope.** Is this its own minor release, or does it wait for the **→ routed to ROADMAP Open questions section, the "Release scope" item**
+   ~~is the one no consumer asked for.~~ done — answered: all four names kept
+   and frozen at `6da371a`
+2. **Release scope.** Is this its own minor release, or does it wait for the
    other v0.2.0 candidates (revocation hook, context-free file helpers)?
    What I tried: the CHANGELOG and ROADMAP name v0.2.0 as the next minor but
-   not its scope.
-3. ~~**Disclosure.** May this public repo name its private consumers?~~ done — answered: the public docs now name no consumer (this pass)
+   not its scope. **→ routed to ROADMAP Open questions section, the "Release scope" item**
+3. ~~**Disclosure.** May this public repo name its private consumers?~~
    ~~`ROADMAP.md` names one; `AGENTS.md` says the public file names none.~~
    ~~What I tried: a search of the public non-Go files found exactly that one~~
-   ~~occurrence. Removing it or relaxing the sentence is the owner's call.~~
+   ~~occurrence. Removing it or relaxing the sentence is the owner's call.~~ done — answered: the public docs now name no consumer (this pass)
