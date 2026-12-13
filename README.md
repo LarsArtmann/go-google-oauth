@@ -36,6 +36,18 @@ if err != nil {
 }
 ```
 
+What the operator sees: the URL to open, then the address the flow waits
+on. The browser tab answers with a short page once Google redirects back
+(granted, declined, or no sign-in waiting).
+
+```text
+Open this URL in a browser and grant access:
+
+https://accounts.google.com/o/oauth2/auth?access_type=offline&client_id=…
+
+Waiting for the browser to return to http://127.0.0.1:37841 ...
+```
+
 ### Let the operator finish by pasting the redirect
 
 The sign-in names a registered `CallbackURL`; the operator finishes by
