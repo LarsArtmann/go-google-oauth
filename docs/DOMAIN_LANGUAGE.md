@@ -18,6 +18,7 @@ and conversations. One sentence per definition.
 | dead grant               | A stored token Google no longer honors (7-day Testing expiry, revocation); `GrantRevoked` detects it, a fresh sign-in heals it                                                  | grant.go, consumers         |
 | refused client           | An OAuth client Google turns away at refresh (`invalid_client`, `unauthorized_client`); `ErrClientRejected` names it and, unlike a dead grant, a fresh sign-in does not heal it | grant.go, consumers         |
 | cause                    | The error travelling beside a sentinel in a two-`%w` join; `Cause(err, sentinel)` hands it to a consumer that re-wraps it                                                       | `googleoauth`, errors.go    |
+| sentinel                 | One of the fifteen package-level `Err*` values every failure of a flow carries, so a consumer classifies by `errors.Is` and never by message text                               | `googleoauth`, errors.go    |
 | redirect rules           | Google's constraints on the browser's return address: Desktop clients to loopback only (any port), Web clients to exactly one registered URI, never `.lan` or `.local`          | client.go, `CallbackFor`    |
 | fake Google (googletest) | The `TokenServer` test double that answers token requests offline, records exchanges and refreshes, and can revoke or withhold refresh tokens                                   | `googletest`                |
 
