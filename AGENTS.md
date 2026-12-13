@@ -31,6 +31,11 @@ dprint check .  # markdown format gate (fmt to fix)
 govulncheck ./...
 ```
 
+`govulncheck` needs Go 1.27.5 or newer: on 1.27.4 it reports five standard
+library findings (GO-2026-7052 among them) that 1.27.5 fixes. CI installs the
+newest 1.27 patch from `go.mod`; a local red scan on an older patch is the
+toolchain, not this module.
+
 ## Layout
 
 | File                        | Content                                                                                                 |
