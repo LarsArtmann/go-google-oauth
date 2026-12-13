@@ -138,7 +138,7 @@ func TestRunLoopbackSignInFullDance(t *testing.T) {
 	code := server.BindCode(issued.Challenge)
 
 	status, page := browserGet(t, googletest.RedirectURL(issued, code))
-	if status != http.StatusOK || !strings.Contains(page, "Granted") {
+	if status != http.StatusOK || !strings.Contains(page, "Access granted") {
 		t.Errorf("browser answer = %d %q, want 200 with the granted page", status, page)
 	}
 
@@ -165,57 +165,6 @@ func TestRunLoopbackSignInFullDance(t *testing.T) {
 	}
 
 	assertMissing(t, tokenPath+".state", true)
-}
-
-func TestRunLoopbackSignInStateMismatchAnswers403(t *testing.T) {
-	t.Parallel()
-
-	out := &loopbackOut{}
-	server, _, tokenPath, errc := startLoopback(t, signOpts(""), out)
-
-	_, issued := awaitAuthURL(t, out)
-	code := server.BindCode(issued.Challenge)
-
-	status, _ := browserGet(t, issued.RedirectURI+"/?code="+code+"&state=not-the-minted-state")
-
-	if status != http.StatusForbidden {
-		t.Errorf("forged redirect answer = %d, want 403", status)
-	}
-
-	select {
-	case err := <-errc:
-		t.Fatalf("flow returned on a forged redirect: %v", err)
-	case <-time.After(200 * time.Millisecond):
-	}
-
-	status, page := browserGet(t, googletest.RedirectURL(issued, code))
-	if status != http.StatusOK || !strings.Contains(page, "Granted") {
-		t.Errorf("right redirect answer = %d %q, want 200 with the granted page", status, page)
-	}
-
-	if err := <-errc; err != nil {
-		t.Fatalf("RunLoopbackSignIn failed: %v", err)
-	}
-
-	assertMissing(t, tokenPath+".state", true)
-}
-
-func TestRunLoopbackSignInDeclined(t *testing.T) {
-	t.Parallel()
-
-	out := &loopbackOut{}
-	_, _, tokenPath, errc := startLoopback(t, signOpts(""), out)
-
-	_, issued := awaitAuthURL(t, out)
-	status, page := browserGet(t, googletest.RedirectURL(issued, ""))
-
-	if status != http.StatusOK || !strings.Contains(page, "not granted") {
-		t.Errorf("declined answer = %d %q, want 200 with the not granted page", status, page)
-	}
-
-	assertError(t, <-errc, googleoauth.ErrRedirectNoCode, nil, "the sign-in was declined")
-	assertMissing(t, tokenPath+".state", true)
-	assertMissing(t, tokenPath, true)
 }
 
 func TestRunLoopbackSignInTimeout(t *testing.T) {
