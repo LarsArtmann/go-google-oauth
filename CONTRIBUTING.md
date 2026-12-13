@@ -9,9 +9,11 @@ Thanks for your interest in contributing to `go-google-oauth`!
   [`.golangci.yml`](.golangci.yml))
 - **[dprint](https://dprint.dev)** for Markdown, JSON, and YAML formatting
   (config is committed at [`dprint.json`](dprint.json))
+- **erraudit** for the strict error-handling audit (the command is in
+  [Development commands](#development-commands); CI does not run it yet)
 
-There is no `justfile` or `Makefile`: `go`, `golangci-lint`, and `dprint` are
-the only tools required.
+There is no `justfile` or `Makefile`: `go`, `golangci-lint`, `dprint` and
+`erraudit` are the only tools required.
 
 ## Development commands
 
@@ -19,8 +21,13 @@ the only tools required.
 go test ./... -race        # tests (always with -race; CI also runs govulncheck)
 golangci-lint run ./...    # lint (uses the committed .golangci.yml)
 go vet ./...               # vet
+erraudit lint ./... --max --disable stdlib_constructor --disable generic_return  # strict error audit
 nix run nixpkgs#dprint -- check   # format gate for docs and config files
 ```
+
+Plain `erraudit lint --max` fails on this repo by design: `--max` also enables
+two checks (`stdlib_constructor`, which assumes `samber/oops`, and
+`generic_return`) that contradict the stdlib-only error contract.
 
 ### Coverage
 

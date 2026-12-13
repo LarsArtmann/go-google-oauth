@@ -324,7 +324,10 @@ Google. A consumer test needs three calls: `googletest.NewTokenServer(t)`
 starts the fake, `server.WriteCredentials(t)` writes the credentials file for
 `googleoauth.LoadClient`, and `googletest.RedirectURL` with a code from
 `server.BindCode(challenge)` fakes the redirect that completes the sign-in.
-`server.Revoke()` and `server.WithholdRefreshToken()` stage the failure modes.
+`server.Revoke()` answers `invalid_grant` (the `ErrGrantRevoked` path),
+`server.FailWith("invalid_client")` answers a refused client
+(`ErrClientRejected`), and `server.WithholdRefreshToken()` stages a consent
+that returns no refresh token.
 
 ## License
 

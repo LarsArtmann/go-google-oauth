@@ -19,7 +19,9 @@
 //   - The grant. LoadGrant turns a stored token into a Grant whose
 //     TokenSource and HTTPClient refresh expired access tokens and persist
 //     every changed token back through the Store; a refresh answered with
-//     invalid_grant reports ErrGrantRevoked (see GrantRevoked).
+//     invalid_grant reports ErrGrantRevoked (see GrantRevoked), and one
+//     answered invalid_client or unauthorized_client reports
+//     ErrClientRejected.
 //   - Files. FileStore keeps the grant at the token path and the sign-in
 //     record next to it, written atomically with restrictive permissions.
 //
@@ -29,7 +31,8 @@
 //     are decoded here, keeping the dependency set at x/oauth2 and
 //     go-atomic-write;
 //   - a logging or telemetry dependency: hooks are nil-default func fields;
-//   - an error taxonomy: failures are stdlib sentinel errors (ErrNoGrant,
-//     ErrGrantRevoked, ErrNoSignIn, ...) that each app maps at its own
-//     boundary with errors.Is and errors.As.
+//   - an error-model dependency: failures are the package's own stdlib
+//     sentinel errors (ErrNoGrant, ErrGrantRevoked, ErrNoSignIn, ...), which
+//     an app maps at its own boundary with errors.Is and errors.As, and
+//     Cause hands the cause beside a sentinel to an app that re-wraps it.
 package googleoauth

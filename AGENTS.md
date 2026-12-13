@@ -126,7 +126,9 @@ govulncheck ./...
 
 ## Release checklist
 
-1. All gates green in a quiet machine window, with the machine load noted.
+1. All gates green in a quiet machine window, with the machine load noted:
+   test, vet, lint, the strict `erraudit` audit, coverage, `dprint` and
+   `govulncheck`.
 2. A CHANGELOG section for the release.
 3. An annotated tag.
 4. The owner pushes.

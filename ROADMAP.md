@@ -19,14 +19,39 @@ nothing here is a commitment until it is scoped and a consumer demands it.
   at its own boundary (an audit row, a domain event, a health signal). A
   candidate for v0.2.0; add it when the first consumer needs more than polling
   `GrantRevoked` on the error.
-- **Context-free file helpers.** pim-sync kept its own `LoadToken` and
+- **Context-free file helpers.** One consumer kept its own `LoadToken` and
   `SaveToken` because the SDK's file API is a `Store` whose five methods all
   take a context. Before v0.2.0 decide whether a context-free pair belongs
   here or stays in the consumer.
+- **Exchange-code classification.** Classify an exchange failure by Google's
+  code (`invalid_grant`, `redirect_uri_mismatch`, `invalid_client`) instead of
+  one `ErrExchange`; add it only when a consumer asks.
 - **Sign-in pages as an opt-in sub-module.** HTML for a sign-in page or a
   dead-grant page never enters the core package; if two consumers want the
   same page, it ships as a separate sub-module that only its users import. Not
   planned until a consumer asks.
+
+## Open questions
+
+Owner decisions, not commitments. Each names a question the code cannot
+answer by itself.
+
+- **Release scope.** Is the sentinel rework its own minor release, or does it
+  wait for the other v0.2.0 candidates (revocation hook, context-free file
+  helpers)?
+- **Fix-clause length budget.** Operator-facing messages name their fix after
+  the cause; one clause is about 110 characters and the budget is undecided.
+- **Redirect-address echo.** `ErrRedirectNoCode` and `ErrRedirectNoState`
+  echo the address, while the README security note says never to log one. A
+  code alone is worthless under PKCE; decide whether the echo stays.
+- **Silent cleanup failure.** A failed record clear during loopback shutdown
+  stays silent; decide whether it may.
+- **Store sentinel ownership.** Decide whether `Store` write methods carry
+  `ErrStoreWrite` themselves or leave the wrapping to the flow.
+- **Persist observability.** Decide whether a failed persist must be
+  observable without the `OnPersistFailure` hook.
+- **ClientRejected helper.** Decide whether a `ClientRejected(err) bool`
+  belongs beside `GrantRevoked`.
 
 ## Deliberate non-goals
 

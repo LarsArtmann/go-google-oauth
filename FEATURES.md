@@ -1,8 +1,9 @@
 # Features
 
-Honest inventory of what `go-google-oauth` v0.1.0 does, by status. The code
-is the source of truth for every entry; the Where column names the file that
-holds it.
+Honest inventory of what `go-google-oauth` does, by status: the v0.1.0
+surface plus the unreleased changes on `master`. The code is the source of
+truth for every entry; the Where column names the file that holds it, and a
+row is DONE only when working code and a passing test sit behind it.
 
 | Feature                                                                                                                                                                                                                                                                                                     | Status | Where                             |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | --------------------------------- |
@@ -22,6 +23,7 @@ holds it.
 | Store-write classification (`ErrStoreWrite` for the sign-in record and the grant, the store's cause kept)                                                                                                                                                                                                   | DONE   | signin.go, grant.go               |
 | `RunLoopbackSignIn` (one-shot loopback receiver, browser URL and waiting address printed to `out`, record cleared on every exit; a receiver that cannot run or finish is `ErrLoopback`)                                                                                                                     | DONE   | loopback.go                       |
 | Non-blocking loopback handoff (the receiver answers the browser at once with a courtesy page (granted, declined, no sign-in waiting on a 403) and hands the code to the flow; a failed page write never aborts)                                                                                             | DONE   | loopback.go                       |
+| Nil-writer refusal (`RunLoopbackSignIn` without a writer returns an error naming the fix instead of panicking at the print)                                                                                                                                                                                 | DONE   | loopback.go                       |
 | `LoadGrant` returning a `Grant` (persisting token source, persists only changed tokens, `OnPersistFailure` hook never fails the call)                                                                                                                                                                       | DONE   | grant.go                          |
 | `Grant.TokenSource` and `Grant.HTTPClient` (mirrors `oauth2.NewClient`, honors the `oauth2.HTTPClient` context seam)                                                                                                                                                                                        | DONE   | grant.go                          |
 | `GrantRevoked` (`errors.Is(err, ErrGrantRevoked)`)                                                                                                                                                                                                                                                          | DONE   | errors.go                         |
