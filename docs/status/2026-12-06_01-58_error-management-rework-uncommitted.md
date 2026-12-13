@@ -120,6 +120,8 @@ scope table.
 
 ## b) PARTIALLY DONE
 
+<!-- check-rows:ledger -->
+
 | #     | What works now                                                                   | What remains open                                                                                                                    | Blocker                                                | Effort |
 | ----- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | ------ |
 | 1     | `ErrLoopback` on a failed print and on an ended context, both tested             | No test for a failed bind or a failed redirect server (the two untested branches)                                                    | Neither failure can be forced from outside the package | M      |
@@ -130,6 +132,8 @@ scope table.
 | ~~6~~ | ~~The code passes every gate locally~~ done at `6da371a`                         | ~~Not committed, not in CI~~                                                                                                         | ~~Harness forbids commits without a request~~          | ~~S~~  |
 
 ## c) NOT STARTED
+
+<!-- check-rows:ledger -->
 
 | #     | What is planned                                                                                                                                                             | Why not started                                                          | Still wanted? |
 | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- |
@@ -145,6 +149,8 @@ scope table.
 
 ## d) TOTALLY FUCKED UP
 
+<!-- check-rows:ledger -->
+
 | #      | What is wrong                                                                                                                                                                                                                                              | Severity                                                                                                                      | Root cause                                                         | Mitigation                                                                    |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
 | ~~1~~  | ~~The first two answers of the session were a config line and a defence of it, for a request that asked for better error handling~~ done — resolved in the reporting session; the lesson is in e)                                                          | ~~Cost the owner two prompts~~                                                                                                | ~~Judged from linter output instead of code and consumers~~        | ~~Done in this session; the lesson is in e)~~                                 |
@@ -159,6 +165,8 @@ scope table.
 | ~~10~~ | ~~The editor's diagnostics were stale the whole session (reporting a deleted file and parse errors on files that compile)~~ **NOT-DO — tooling, not the repository; the CLI gates were used instead.**                                                     | ~~None for the repo~~                                                                                                         | ~~Tooling; cause not investigated~~                                | ~~I relied on the CLI gates; do not trust those diagnostics until restarted~~ |
 
 ## e) WHAT WE SHOULD IMPROVE
+
+<!-- check-rows:ledger -->
 
 | #     | What is suboptimal                                                                                                  | Impact                                    | Suggested fix                                                                     |
 | ----- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------- |
@@ -180,6 +188,8 @@ scope table.
 Ranked by impact inside each tier. "Now" means before this change is tagged.
 "At bump" means in the consumers' private repositories. "Fuel" is roadmap
 material, not a commitment.
+
+<!-- check-rows:ledger -->
 
 | #      | Task                                                                                                                                                                                                       | Tier          | Impact       | Effort | Category          |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------ | ------ | ----------------- |
