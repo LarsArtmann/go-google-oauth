@@ -50,6 +50,10 @@ func (c Client) RunLoopbackSignIn(ctx context.Context, store Store, opts SignInO
 		return errNilStore
 	}
 
+	if out == nil {
+		return errNilWriter
+	}
+
 	receiver, err := bindLoopbackReceiver(ctx)
 	if err != nil {
 		return err
@@ -69,7 +73,7 @@ func (c Client) RunLoopbackSignIn(ctx context.Context, store Store, opts SignInO
 		return err
 	}
 
-	if err := printSignInURL(out, signin.AuthURL); err != nil {
+	if err := printSignInURL(out, signin.AuthURL, callback); err != nil {
 		return err
 	}
 
@@ -154,14 +158,15 @@ func (r *loopbackReceiver) shutdown(ctx context.Context, store Store) {
 
 // loopbackHandler answers every path and method the browser sends: a
 // redirect whose state does not match the stored sign-in record is refused
-// with 403, a matching redirect hands its authorization code ("" when
-// Google sent the user back without one) to the waiting flow and answers
-// with a courtesy page. A failed page write never aborts the flow.
+// with 403 and the no-sign-in page (nothing is consumed, the in-flight
+// sign-in survives), a matching redirect hands its authorization code (""
+// when Google sent the user back without one) to the waiting flow and gets
+// the granted or declined page. A failed page write never aborts the flow.
 func loopbackHandler(ctx context.Context, store Store, code chan<- string) http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		state := request.URL.Query().Get("state")
 		if !MatchesSignIn(ctx, store, state) {
-			writer.WriteHeader(http.StatusForbidden)
+			answerCourtesyPage(writer, courtesyNoSignIn, http.StatusForbidden)
 
 			return
 		}
@@ -175,28 +180,118 @@ func loopbackHandler(ctx context.Context, store Store, code chan<- string) http.
 		default:
 		}
 
-		writer.Header().Set("Content-Type", "text/html; charset=utf-8")
-		writer.WriteHeader(http.StatusOK)
-		_, _ = fmt.Fprint(writer, loopbackPage(authorizationCode != ""))
+		kind := courtesyGranted
+		if authorizationCode == "" {
+			kind = courtesyDeclined
+		}
+
+		answerCourtesyPage(writer, kind, http.StatusOK)
 	})
 }
 
-// loopbackPage is the courtesy page the browser tab shows after a matching
-// redirect: granted when the redirect carried a code, a goodbye when it did
-// not.
-func loopbackPage(granted bool) string {
-	if granted {
-		return "<p>Granted. You can return to the terminal.</p>"
-	}
+// courtesyKind selects the courtesy page the receiver answers the browser
+// with.
+type courtesyKind int
 
-	return "<p>Access was not granted. You can close this tab.</p>"
+const (
+	// courtesyGranted answers a redirect that carried an authorization code.
+	courtesyGranted courtesyKind = iota
+
+	// courtesyDeclined answers a redirect Google sent without one: the user
+	// declined consent.
+	courtesyDeclined
+
+	// courtesyNoSignIn answers a request whose state matches no sign-in in
+	// flight: a stale tab, a manual visit, a retry after the flow finished.
+	courtesyNoSignIn
+)
+
+// answerCourtesyPage writes one courtesy page with its status. A failed
+// write never aborts the flow; the browser tab just stays blank.
+func answerCourtesyPage(writer http.ResponseWriter, kind courtesyKind, status int) {
+	writer.Header().Set("Content-Type", "text/html; charset=utf-8")
+	writer.WriteHeader(status)
+	_, _ = fmt.Fprint(writer, courtesyPage(kind))
 }
 
+// courtesyPage renders the page the browser tab shows after the receiver
+// answered: a title for the tab, a headline and a message for the user,
+// colored by the page kind. Self-contained: no scripts, no external
+// resources, and a dark variant that follows the browser's preference.
+func courtesyPage(kind courtesyKind) string {
+	var page struct {
+		class, title, headline, message string
+	}
+
+	switch kind {
+	case courtesyGranted:
+		page.class = "granted"
+		page.title = "Sign-in granted"
+		page.headline = "Access granted"
+		page.message = "You can return to the terminal. This tab can be closed."
+	case courtesyDeclined:
+		page.class = "declined"
+		page.title = "Sign-in declined"
+		page.headline = "Access not granted"
+		page.message = "Nothing was shared. You can close this tab."
+	case courtesyNoSignIn:
+		page.class = "idle"
+		page.title = "No sign-in waiting"
+		page.headline = "No sign-in is waiting here"
+		page.message = "This address receives a sign-in redirect once. If you already granted access, " +
+			"the sign-in is complete and you can close this tab."
+	}
+
+	return fmt.Sprintf(courtesyPageTemplate, page.title, page.class, page.headline, page.message)
+}
+
+// courtesyPageTemplate is the shell of the courtesy pages: a centered card
+// on a quiet background, system fonts, no scripts and no external
+// resources.
+const courtesyPageTemplate = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%s</title>
+<style>
+:root { color-scheme: light dark }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+    font: 16px/1.5 system-ui, sans-serif; background: #f4f5f7; color: #17191c }
+main { max-width: 28rem; margin: 1rem; padding: 2.5rem 2rem; text-align: center;
+    background: #fff; border-radius: 12px; box-shadow: 0 1px 4px #00000014 }
+h1 { font-size: 1.25rem; margin: 0 0 .5rem }
+p { margin: 0; color: #55595f }
+.granted h1 { color: #0a7d33 }
+.declined h1 { color: #9a5b00 }
+@media (prefers-color-scheme: dark) {
+    body { background: #17191c; color: #e8eaed }
+    main { background: #212428; box-shadow: none }
+    p { color: #a8adb3 }
+    .granted h1 { color: #4cc272 }
+    .declined h1 { color: #e0a44a }
+}
+</style>
+</head>
+<body class="%s">
+<main>
+<h1>%s</h1>
+<p>%s</p>
+</main>
+</body>
+</html>
+`
+
 // printSignInURL writes the authorization URL of the sign-in to out, so the
-// user can open it in a browser.
-func printSignInURL(out io.Writer, authURL string) error {
+// user can open it in a browser, then names the address the browser is sent
+// back to while the flow waits for it.
+func printSignInURL(out io.Writer, authURL, callbackURL string) error {
 	if _, err := fmt.Fprintf(out, "Open this URL in a browser and grant access:\n\n%s\n\n", authURL); err != nil {
 		return fmt.Errorf("%w: print sign-in URL: %w", ErrLoopback, err)
+	}
+
+	if _, err := fmt.Fprintf(out, "Waiting for the browser to return to %s ...\n", callbackURL); err != nil {
+		return fmt.Errorf("%w: print waiting notice: %w", ErrLoopback, err)
 	}
 
 	return nil
