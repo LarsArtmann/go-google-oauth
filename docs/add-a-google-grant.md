@@ -309,5 +309,6 @@ the fake accepts only an exchange carrying the matching verifier.
 
 ## API stability
 
-Version v0.1.x is covered by a freeze test that pins the exact exported
-surface of both packages; breaking changes ship only in a new minor version.
+The v0.x line is covered by a freeze test that pins the exact exported
+surface of both packages; a breaking change ships only in a new minor
+version.
