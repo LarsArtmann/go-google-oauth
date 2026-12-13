@@ -15,6 +15,9 @@ import (
 // characters.
 const stateEntropy = 32
 
+// noScopesHint names the fix for a sign-in asked for without scopes.
+const noScopesHint = "set the scopes on SignInOptions.Scopes"
+
 // noRedirectHint names the fix for a sign-in that has no redirect URI at
 // all: no automatic callback applies and the client file registers none.
 const noRedirectHint = "register http://localhost for a Desktop client in the Cloud Console"
@@ -69,7 +72,7 @@ func (c Client) BeginSignIn(ctx context.Context, store Store, opts SignInOptions
 	}
 
 	if len(opts.Scopes) == 0 {
-		return SignIn{}, ErrNoScopes
+		return SignIn{}, fmt.Errorf("%w: %s", ErrNoScopes, noScopesHint)
 	}
 
 	redirect, err := c.signInRedirect(opts.CallbackURL)
