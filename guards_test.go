@@ -243,7 +243,7 @@ func TestRunLoopbackSignInSecondRedirectAnsweredNotParked(t *testing.T) {
 	redirect := googletest.RedirectURL(issued, code)
 
 	status, page := browserGet(t, redirect)
-	if status != http.StatusOK || !strings.Contains(page, "Granted") {
+	if status != http.StatusOK || !strings.Contains(page, "Access granted") {
 		t.Errorf("first redirect answer = %d %q, want 200 with the granted page", status, page)
 	}
 
@@ -255,7 +255,7 @@ func TestRunLoopbackSignInSecondRedirectAnsweredNotParked(t *testing.T) {
 
 	for round := 2; round <= 3; round++ {
 		status, page = boundedGet(t, redirect, 2*time.Second)
-		if status != http.StatusOK || !strings.Contains(page, "Granted") {
+		if status != http.StatusOK || !strings.Contains(page, "Access granted") {
 			t.Errorf("redirect %d answer = %d %q, want 200 with the granted page, not a park", round, status, page)
 		}
 	}
