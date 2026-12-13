@@ -43,10 +43,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `github.com/larsartmann/go-atomic-write` moves from v0.6.2 to v0.7.0
   (Dependabot pull request #1; the file store writes through it, and the
   suite, lint and coverage are green on the bump).
+- The loopback receiver answers the browser with a proper page instead of a
+  bare paragraph: a titled, self-contained document (system fonts, no
+  scripts, no external resources, a dark variant) for granted and declined
+  redirects, and a new page for a redirect whose state matches no sign-in
+  (a stale tab, a manual visit, a retry after the flow finished), which
+  keeps its 403 status but now carries an explanation instead of an empty
+  body.
+- `RunLoopbackSignIn` prints a waiting line under the sign-in URL naming
+  the address the browser is sent back to, so an operator can tell a
+  waiting flow from a hung one.
+- `BeginSignIn`'s `ErrNoScopes` names the fix (set the scopes on
+  `SignInOptions.Scopes`).
 
 ### Fixed
 
-- Nothing yet.
+- `RunLoopbackSignIn` with a nil output writer returns an error naming the
+  fix instead of panicking at the print.
 
 ## [0.1.0] - 2026-12-04
 
