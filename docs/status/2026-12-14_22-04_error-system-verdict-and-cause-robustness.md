@@ -133,6 +133,15 @@ is gitignored). Tags unchanged: `v0.1.0`, `v0.2.0`.
 5. **A gate-driven sentence in the CHANGELOG:** "the sibling rule from the
    reports is replaced, not pinned" exists partly to keep freshness tokens
    alive and reads awkwardly for a human. It is true; it is not good prose.
+6. **The `safe-strike` rewrite corrupted the struck row:** it struck an empty
+   cell, pushed the ID `11` into the task cell, and dropped the Quality cell
+   entirely — exactly the corruption class the tool exists to prevent. The
+   annotate gate caught it (`strike crosses a cell boundary`) on the next
+   full battery, and the row was hand-repaired to the house shape (each cell
+   struck independently, the verdict inside the task cell). Lesson: read the
+   struck line immediately after any strike; the green `--battery` that
+   followed the corrupting strike proves a same-run gate can miss what the
+   next run catches.
 
 ## e) WHAT WE SHOULD IMPROVE!
 
