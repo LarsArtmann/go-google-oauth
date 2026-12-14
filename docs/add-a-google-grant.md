@@ -73,8 +73,11 @@ it, a stale or forged redirect leaves it in place so the sign-in can retry.
 ### Loopback receiver (terminals)
 
 `RunLoopbackSignIn` binds a one-shot server on `127.0.0.1` at a free port,
-prints the authorization URL to `out`, and waits for exactly one redirect.
-Every exit (success, server error, or canceled context) clears the record.
+prints the authorization URL to `out` followed by a waiting line naming the
+address the browser is sent back to, and waits for exactly one redirect.
+The browser tab answers the redirect with a short courtesy page (granted,
+declined, or no sign-in waiting). Every exit (success, server error, or
+canceled context) clears the record.
 
 ```go
 client, err := googleoauth.LoadClient(os.Getenv("GOOGLE_CREDENTIALS"))
