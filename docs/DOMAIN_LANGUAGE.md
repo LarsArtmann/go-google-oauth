@@ -25,8 +25,9 @@ and conversations. One sentence per definition.
 ## Invariants
 
 1. Every error keeps its cause: wrapping uses `%w`, and a sentinel travels
-   with its cause (`fmt.Errorf("%w: %w", ErrNoGrant, err)`); the join stays the
-   outermost error of a failure, and `Cause` hands the cause over.
+   with its cause (`fmt.Errorf("%w: %w", ErrNoGrant, err)`); the join is the
+   outermost error of a library failure, and `Cause` hands the cause beside
+   the sentinel over, even under plain wraps or a caller's own join above.
 2. `ErrGrantRevoked` is answered only for `invalid_grant`, and
    `ErrClientRejected` only for `invalid_client` and `unauthorized_client`;
    every other refresh error (network, `slow_down`) is transient and carries
