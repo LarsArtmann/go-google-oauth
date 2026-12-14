@@ -68,6 +68,13 @@ answer by itself.
   terminal success line instead.
 - **Page language.** The courtesy pages are fixed `en`; decide whether `lang`
   negotiation is wanted or plain English is the doctrine.
+- **Fake-server benchmark.** The `googletest` fake server stays unmeasured on
+  purpose; decide whether a benchmark belongs there before a consumer asks for
+  numbers.
+- **Release prerelease flag.** The v0.2.0 GitHub release carries
+  `isPrerelease: false` although the v0.x rule and the `--prerelease` flag say
+  prerelease; decide whether to flip it (`gh release edit`) or bless the policy
+  change.
 - **Mismatch status semantics.** The no-sign-in page keeps `403` (honest HTTP
   semantics) with an explanation body; decide whether `200` is the better
   answer for naive monitors.

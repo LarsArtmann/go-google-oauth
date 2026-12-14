@@ -135,7 +135,12 @@ toolchain, not this module.
 
 1. All gates green in a quiet machine window, with the machine load noted:
    test, vet, lint, the strict `erraudit` audit, coverage, `dprint` and
-   `govulncheck`.
-2. A CHANGELOG section for the release.
-3. An annotated tag.
-4. The owner pushes.
+   `govulncheck` (on this host run govulncheck as
+   `GOTOOLCHAIN=go1.27.5 govulncheck ./...`; the bare command fails on a
+   1.27.4 toolchain, not on the module).
+2. A dedup audit at the agreed threshold with zero actionable clone
+   groups (the dedup pass records the baseline; new actionable groups
+   block the release).
+3. A CHANGELOG section for the release.
+4. An annotated tag.
+5. The owner pushes.
