@@ -140,9 +140,7 @@ func (s *TokenServer) serveExchange(writer http.ResponseWriter, request *http.Re
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	if s.failWith != "" {
-		writeError(writer, http.StatusBadRequest, s.failWith)
-
+	if s.writeInjectedFailure(writer) {
 		return
 	}
 
@@ -180,9 +178,7 @@ func (s *TokenServer) serveRefresh(writer http.ResponseWriter, request *http.Req
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	if s.failWith != "" {
-		writeError(writer, http.StatusBadRequest, s.failWith)
-
+	if s.writeInjectedFailure(writer) {
 		return
 	}
 
@@ -196,6 +192,18 @@ func (s *TokenServer) serveRefresh(writer http.ResponseWriter, request *http.Req
 	s.refreshes = append(s.refreshes, Refresh{RefreshToken: refreshToken})
 
 	s.issueToken(writer, false)
+}
+
+// writeInjectedFailure answers the request with the failure an injected
+// FailWith asked for and reports whether it did. Callers hold s.mu.
+func (s *TokenServer) writeInjectedFailure(writer http.ResponseWriter) bool {
+	if s.failWith == "" {
+		return false
+	}
+
+	writeError(writer, http.StatusBadRequest, s.failWith)
+
+	return true
 }
 
 // issueToken answers with a fresh access token, numbered in issue order, and
