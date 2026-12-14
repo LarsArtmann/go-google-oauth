@@ -112,12 +112,32 @@ func (s *TokenServer) serveToken(writer http.ResponseWriter, request *http.Reque
 
 	switch request.Form.Get("grant_type") {
 	case grantAuthorizationCode:
-		s.serveExchange(writer, request)
+		s.withGrantLock(writer, request, s.serveExchange)
 	case grantRefreshToken:
-		s.serveRefresh(writer, request)
+		s.withGrantLock(writer, request, s.serveRefresh)
 	default:
 		writeError(writer, http.StatusBadRequest, "unsupported_grant_type")
 	}
+}
+
+// withGrantLock runs answer for a recognized grant, with s.mu held, unless an
+// injected FailWith answers the request instead. An unrecognized grant never
+// reaches here: it keeps answering unsupported_grant_type.
+func (s *TokenServer) withGrantLock(
+	writer http.ResponseWriter,
+	request *http.Request,
+	answer func(http.ResponseWriter, *http.Request),
+) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.failWith != "" {
+		writeError(writer, http.StatusBadRequest, s.failWith)
+
+		return
+	}
+
+	answer(writer, request)
 }
 
 // credentialsOK reports whether the request authenticates the fixed fixture
@@ -137,13 +157,6 @@ func credentialsOK(request *http.Request) bool {
 // bound, unredeemed code with a matching verifier (or without a verifier for
 // a legacy code) and a redirect_uri.
 func (s *TokenServer) serveExchange(writer http.ResponseWriter, request *http.Request) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-
-	if s.writeInjectedFailure(writer) {
-		return
-	}
-
 	code := request.Form.Get("code")
 	if _, bound := s.bound[code]; !bound || s.used[code] {
 		writeError(writer, http.StatusBadRequest, "invalid_grant")
@@ -175,13 +188,6 @@ func (s *TokenServer) serveExchange(writer http.ResponseWriter, request *http.Re
 // non-empty refresh token is accepted, so tests may seed a grant without a
 // sign-in.
 func (s *TokenServer) serveRefresh(writer http.ResponseWriter, request *http.Request) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-
-	if s.writeInjectedFailure(writer) {
-		return
-	}
-
 	refreshToken := request.Form.Get("refresh_token")
 	if refreshToken == "" {
 		writeError(writer, http.StatusBadRequest, "invalid_grant")
@@ -192,18 +198,6 @@ func (s *TokenServer) serveRefresh(writer http.ResponseWriter, request *http.Req
 	s.refreshes = append(s.refreshes, Refresh{RefreshToken: refreshToken})
 
 	s.issueToken(writer, false)
-}
-
-// writeInjectedFailure answers the request with the failure an injected
-// FailWith asked for and reports whether it did. Callers hold s.mu.
-func (s *TokenServer) writeInjectedFailure(writer http.ResponseWriter) bool {
-	if s.failWith == "" {
-		return false
-	}
-
-	writeError(writer, http.StatusBadRequest, s.failWith)
-
-	return true
 }
 
 // issueToken answers with a fresh access token, numbered in issue order, and
