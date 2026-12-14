@@ -201,7 +201,8 @@ func (s *TokenServer) serveRefresh(writer http.ResponseWriter, request *http.Req
 }
 
 // issueToken answers with a fresh access token, numbered in issue order, and
-// a refresh token when wantRefresh and none is withheld. Callers hold s.mu.
+// a refresh token when wantRefresh and none is withheld. Callers run with
+// s.mu held.
 func (s *TokenServer) issueToken(writer http.ResponseWriter, wantRefresh bool) {
 	number := len(s.issued) + 1
 	accessToken := fmt.Sprintf("access-%d", number)
