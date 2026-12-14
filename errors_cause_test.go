@@ -87,7 +87,10 @@ func TestCause(t *testing.T) {
 		},
 		{
 			name: "the deepest join holding the sentinel wins",
-			err:  fmt.Errorf("%w: %w", sentinel, fmt.Errorf("%w: %w", sentinel, cause)), sentinel: sentinel, want: cause,
+			err: fmt.Errorf("%w: %w", sentinel,
+				fmt.Errorf("%w: %w", sentinel, cause)),
+			sentinel: sentinel,
+			want:     cause,
 		},
 		{
 			name: "a wrap whose unwrap is empty is its own answer",
