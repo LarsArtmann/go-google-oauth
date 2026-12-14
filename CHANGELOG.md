@@ -16,6 +16,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   commit, pkg.go.dev renders both packages, and the GitHub release is
   published.
 
+- Test hardening behind the courtesy pages: the three rendered documents are
+  pinned by golden files (`testdata/*.golden`,
+  `UPDATE_COURTESY_GOLDENS=1 go test` regenerates), the light and dark
+  palettes are held to the 4.5:1 WCAG AA bar by a test, and a favicon or
+  robots probe is pinned to answer the no-sign-in page without consuming the
+  one-shot code.
+- The courtesy page renderer lives in `courtesy.go` (moved out of
+  `loopback.go`; no behavior change, the receiver stays put).
+
 ### Fixed
 
 - Nothing yet.
