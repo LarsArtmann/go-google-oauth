@@ -89,6 +89,34 @@ func TestRunLoopbackSignInDeclined(t *testing.T) {
 	assertMissing(t, tokenPath, true)
 }
 
+func TestRunLoopbackSignInFaviconProbeAnswersNoSignIn(t *testing.T) {
+	t.Parallel()
+
+	out := &loopbackOut{}
+	server, _, tokenPath, errc := startLoopback(t, signOpts(""), out)
+
+	_, issued := awaitAuthURL(t, out)
+	code := server.BindCode(issued.Challenge)
+
+	for _, path := range []string{"/favicon.ico", "/robots.txt", "/"} {
+		status, page := browserGet(t, issued.RedirectURI+path)
+		if status != http.StatusForbidden || !strings.Contains(page, "No sign-in waiting") {
+			t.Errorf("probe %s answer = %d %q, want 403 with the no-sign-in page", path, status, page)
+		}
+	}
+
+	status, page := browserGet(t, googletest.RedirectURL(issued, code))
+	if status != http.StatusOK || !strings.Contains(page, "Access granted") {
+		t.Errorf("real redirect after probes answer = %d %q, want 200 granted", status, page)
+	}
+
+	if err := <-errc; err != nil {
+		t.Fatalf("RunLoopbackSignIn failed after probes: %v", err)
+	}
+
+	assertMissing(t, tokenPath+".state", true)
+}
+
 func TestRunLoopbackSignInPrintsWaitingLine(t *testing.T) {
 	t.Parallel()
 
