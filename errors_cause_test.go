@@ -34,6 +34,14 @@ type causeCase struct {
 	want     error
 }
 
+// deadEndWrap is a plain wrap whose Unwrap answers nil, the shape some
+// custom error types have.
+type deadEndWrap struct{ err error }
+
+func (d deadEndWrap) Error() string { return "dead end: " + d.err.Error() }
+
+func (d deadEndWrap) Unwrap() error { return nil }
+
 func TestCause(t *testing.T) {
 	t.Parallel()
 
@@ -65,6 +73,22 @@ func TestCause(t *testing.T) {
 		{
 			name: "a join of another sentinel is its own answer", err: joined,
 			sentinel: googleoauth.ErrNoGrant, want: joined,
+		},
+		{
+			name: "a caller's join above the library join is survived",
+			err:  fmt.Errorf("%w: %w", googleoauth.ErrNoGrant, joined), sentinel: sentinel, want: cause,
+		},
+		{
+			name: "plain wraps above a caller's join are seen through",
+			err:  fmt.Errorf("handler: %w", fmt.Errorf("%w: %w", googleoauth.ErrNoGrant, joined)), sentinel: sentinel, want: cause,
+		},
+		{
+			name: "the deepest join holding the sentinel wins",
+			err:  fmt.Errorf("%w: %w", sentinel, fmt.Errorf("%w: %w", sentinel, cause)), sentinel: sentinel, want: cause,
+		},
+		{
+			name: "a wrap whose unwrap is empty is its own answer",
+			err:  deadEndWrap{cause}, sentinel: sentinel, want: deadEndWrap{cause},
 		},
 	}
 
