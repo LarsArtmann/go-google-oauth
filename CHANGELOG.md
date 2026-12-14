@@ -30,7 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Cause(err, sentinel)` survives a caller's own join above the library's:
   it answers the cause beside the sentinel in the deepest join holding it,
   where before it answered the sibling of the outermost join (a second
-  sentinel, not the cause).
+  sentinel, not the cause). New Cause tests pin the shapes: the sibling
+  rule from the reports is replaced, not pinned.
 
 ## [0.2.0] - 2026-12-14
 
