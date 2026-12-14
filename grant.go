@@ -111,13 +111,12 @@ func contextTransport(ctx context.Context) func() http.RoundTripper {
 //
 //nolint:ireturn // the persisting source is deliberately returned as the TokenSource seam
 func (g Grant) TokenSource() oauth2.TokenSource {
-	if g.source == nil {
+	source := g.hookedSource()
+	if source == nil {
 		return nil
 	}
 
-	g.source.setHook(g.OnPersistFailure)
-
-	return g.source
+	return source
 }
 
 // HTTPClient returns an *http.Client whose transport adds the grant's
@@ -127,18 +126,30 @@ func (g Grant) TokenSource() oauth2.TokenSource {
 // client's transport instead, mirroring oauth2.NewClient. A zero Grant
 // returns nil.
 func (g Grant) HTTPClient(base http.RoundTripper) *http.Client {
+	source := g.hookedSource()
+	if source == nil {
+		return nil
+	}
+
+	return &http.Client{
+		Transport: &oauth2.Transport{
+			Source: source,
+			Base:   source.requestBase(base),
+		},
+	}
+}
+
+// hookedSource returns the grant's persisting source with the current
+// OnPersistFailure hook installed, so both accessors hand out the same
+// source remembering the same hook. A zero Grant answers nil.
+func (g Grant) hookedSource() *persistingTokenSource {
 	if g.source == nil {
 		return nil
 	}
 
 	g.source.setHook(g.OnPersistFailure)
 
-	return &http.Client{
-		Transport: &oauth2.Transport{
-			Source: g.source,
-			Base:   g.source.requestBase(base),
-		},
-	}
+	return g.source
 }
 
 // persistingTokenSource refreshes tokens through the wrapped x/oauth2
