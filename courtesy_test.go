@@ -45,7 +45,11 @@ func TestCourtesyPagesGolden(t *testing.T) {
 		}
 
 		if page != string(want) {
-			t.Errorf("rendered page for %s drifted from %s; run with UPDATE_COURTESY_GOLDENS=1 and review the diff", entry.name, path)
+			t.Errorf(
+				"rendered page for %s drifted from %s; run with UPDATE_COURTESY_GOLDENS=1 and review the diff",
+				entry.name,
+				path,
+			)
 		}
 	}
 }
@@ -70,7 +74,13 @@ func TestCourtesyPagePaletteMeetsWCAGAA(t *testing.T) {
 		ratio := contrastRatio(t, pair.foreground, pair.background)
 
 		if ratio < 4.5 {
-			t.Errorf("%s: %s on %s has contrast %.2f:1, below the 4.5:1 AA bar", pair.name, pair.foreground, pair.background, ratio)
+			t.Errorf(
+				"%s: %s on %s has contrast %.2f:1, below the 4.5:1 AA bar",
+				pair.name,
+				pair.foreground,
+				pair.background,
+				ratio,
+			)
 		}
 	}
 }
