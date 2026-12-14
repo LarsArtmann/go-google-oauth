@@ -103,22 +103,52 @@ func GrantRevoked(err error) bool {
 // Cause returns the cause that travels beside sentinel in err, so a caller
 // can re-wrap the cause into its own error without the sentinel. A sentinel
 // and its cause are joined with two %w verbs, which errors.Unwrap does not
-// open: the first joined element that is not sentinel is the cause, however
-// many plain wraps sit above the join. An error that carries no cause beside
+// open. Plain wraps above the join are seen through, and a caller's own
+// join above the library's is survived: the cause beside sentinel in the
+// deepest join that holds it wins. An error that carries no cause beside
 // sentinel (nil, a bare sentinel, an unrelated error) is returned itself.
 func Cause(err, sentinel error) error {
-	for current := err; current != nil; current = errors.Unwrap(current) {
-		joined, isJoin := current.(interface{ Unwrap() []error })
-		if !isJoin || !errors.Is(current, sentinel) {
-			continue
-		}
+	if err == nil {
+		return nil
+	}
 
-		for _, element := range joined.Unwrap() {
-			if !errors.Is(element, sentinel) {
-				return element
-			}
-		}
+	if cause, found := causeBeside(err, sentinel); found {
+		return cause
 	}
 
 	return err
+}
+
+// causeBeside searches err's error tree for the deepest join whose elements
+// carry sentinel beside a cause, and answers that cause.
+func causeBeside(err, sentinel error) (error, bool) {
+	switch joined := err.(type) {
+	case interface{ Unwrap() []error }:
+		elements := joined.Unwrap()
+		for _, element := range elements {
+			if cause, found := causeBeside(element, sentinel); found {
+				return cause, true
+			}
+		}
+
+		if !errors.Is(err, sentinel) {
+			return nil, false
+		}
+
+		for _, element := range elements {
+			if !errors.Is(element, sentinel) {
+				return element, true
+			}
+		}
+
+		return nil, false
+	case interface{ Unwrap() error }:
+		if inner := joined.Unwrap(); inner != nil {
+			return causeBeside(inner, sentinel)
+		}
+
+		return nil, false
+	default:
+		return nil, false
+	}
 }
