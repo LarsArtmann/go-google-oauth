@@ -11,6 +11,8 @@ and `docs/status/2026-12-14_02-49_loopback-ux-polish-and-gates-status.md`.
 | ID | Task                                                                                                                                                                                                                                                 | Status |
 | -- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | R2 | Consumer v0.2.0 bump for the remaining private consumers (pim-sync done 2026-12-14: bump, `Cause` adoption, refused-client advice class, output pin; record the behaviour changes in the other consumers' private CHANGELOGs and fix their adapters) | TODO   |
+| R3 | Version decision for the `[Unreleased]` work: v0.2.1 fix vs v0.3.0 feature (CHANGELOG.md; 07-41 report item 4; session 2026-12-14)                                                                                                                   | TODO   |
+| R4 | Cut the next release: CHANGELOG section, all gates green in a quiet machine window, annotated tag, owner push (AGENTS.md release checklist; session 2026-12-14)                                                                                      | TODO   |
 
 ## Quality gaps
 
@@ -38,3 +40,5 @@ and `docs/status/2026-12-14_02-49_loopback-ux-polish-and-gates-status.md`.
 | Q25 | Record the `art-dupl --type-aware -t 1` numbers in AGENTS Commands from a reproduced run over a recorded baseline (07-41 §f 29; 04-18 §f 2)                                                           | TODO   |
 | Q26 | Annotator: place a routed verdict at the END of a multi-line prose item instead of mid-sentence (repo: docs-gates; 07-41 §f 46, §d 4)                                                                 | TODO   |
 | Q27 | docs-gates guard: no routed arrow may cite a removed row — the 02:49 report's arrows went stale silently when rows were closed (repo: docs-gates; 07-41 §f 47)                                        | TODO   |
+| Q28 | Cause nil-element join test: pin what `Cause` answers for a join whose cause element is nil (`errors.go:135`; session 2026-12-14)                                                                     | TODO   |
+| Q29 | Private sentinel home: `errNilGrant` declares in `filestore.go` while its three siblings live in `errors.go`; consolidate (`filestore.go`; session 2026-12-14)                                        | TODO   |
