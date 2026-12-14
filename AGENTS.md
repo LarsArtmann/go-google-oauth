@@ -94,9 +94,9 @@ toolchain, not this module.
 - Wrapping keeps the cause (`fmt.Errorf("...: %w", err)`); a sentinel and its
   cause travel together via two `%w`
   (`fmt.Errorf("%w: %w", ErrNoGrant, err)`), and `Cause(err, sentinel)`
-  hands that cause to a consumer that re-wraps it. A sentinel join must stay
-  the outermost error of a failure: plain wraps above it are fine, a second
-  join on top makes `Cause` answer its sibling instead.
+  hands that cause to a consumer that re-wraps it: the cause beside the
+  sentinel in the deepest join that holds it, seen through plain wraps and
+  through a consumer's own joins above.
 - Every failure of a flow carries exactly one package sentinel:
   `LoadClient` answers `ErrCredentialsLoad` or `ErrNoCredentials`,
   `ParseRedirect` answers `ErrRedirectNoCode` or `ErrRedirectNoState`,
