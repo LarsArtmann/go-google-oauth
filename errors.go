@@ -122,33 +122,36 @@ func Cause(err, sentinel error) error {
 // causeBeside searches err's error tree for the deepest join whose elements
 // carry sentinel beside a cause, and answers that cause.
 func causeBeside(err, sentinel error) (error, bool) {
-	switch joined := err.(type) {
-	case interface{ Unwrap() []error }:
-		elements := joined.Unwrap()
-		for _, element := range elements {
-			if cause, found := causeBeside(element, sentinel); found {
-				return cause, true
-			}
-		}
-
-		if !errors.Is(err, sentinel) {
+	joined, isJoin := err.(interface{ Unwrap() []error })
+	if !isJoin {
+		wrapped, isWrap := err.(interface{ Unwrap() error })
+		if !isWrap {
 			return nil, false
 		}
 
-		for _, element := range elements {
-			if !errors.Is(element, sentinel) {
-				return element, true
-			}
-		}
-
-		return nil, false
-	case interface{ Unwrap() error }:
-		if inner := joined.Unwrap(); inner != nil {
+		if inner := wrapped.Unwrap(); inner != nil {
 			return causeBeside(inner, sentinel)
 		}
 
 		return nil, false
-	default:
+	}
+
+	elements := joined.Unwrap()
+	for _, element := range elements {
+		if cause, found := causeBeside(element, sentinel); found {
+			return cause, true
+		}
+	}
+
+	if !errors.Is(err, sentinel) {
 		return nil, false
 	}
+
+	for _, element := range elements {
+		if !errors.Is(element, sentinel) {
+			return element, true
+		}
+	}
+
+	return nil, false
 }
