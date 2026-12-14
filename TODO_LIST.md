@@ -8,9 +8,9 @@ and `docs/status/2026-12-14_02-49_loopback-ux-polish-and-gates-status.md`.
 
 ## Release
 
-| ID | Task                                                                                                                                                                                                            | Status |
-| -- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| R2 | Consumer v0.2.0 bump: record the six behaviour changes in each private CHANGELOG, delete the private cause helpers, and fix the two adapters that misclassify a refresh or a loopback failure (report §f 17-23) | TODO   |
+| ID | Task                                                                                                                                                                                                                                                 | Status |
+| -- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| R2 | Consumer v0.2.0 bump for the remaining private consumers (pim-sync done 2026-12-14: bump, `Cause` adoption, refused-client advice class, output pin; record the behaviour changes in the other consumers' private CHANGELOGs and fix their adapters) | TODO   |
 
 ## Quality gaps
 
