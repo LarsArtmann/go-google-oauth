@@ -159,7 +159,7 @@ routing applies).
 
 1. ~~Harvest this report's (b)-(f) items into TODO_LIST.md / ROADMAP.md.~~ done — harvested into TODO_LIST and ROADMAP (2026-12-14)
 2. ~~Land the peer's in-flight v0.2.0 CHANGELOG/FEATURES cut (owner push).~~ done — landed in the v0.2.0 CHANGELOG cut (2026-12-14)
-3. Tag v0.2.0, push, verify module proxy + pkg.go.dev + CI green on the tag. **→ routed to TODO_LIST Release section, the "Release v0.2.0" row**
+3. ~~Tag v0.2.0, push, verify module proxy + pkg.go.dev + CI green on the tag.~~ done — v0.2.0 tagged at `1fca796`; the proxy and pkg.go.dev serve it (2026-12-14)
 4. Real-browser check of the three courtesy pages; record the verdict. **→ routed to TODO_LIST Quality gaps section, the "Courtesy page browser check" row**
 5. Full-page golden test for the pages (pin styling, not just fragments). **→ routed to TODO_LIST Quality gaps section, the "Courtesy page golden test" row**
 6. WCAG contrast audit of the accent colors (light and dark variants). **→ routed to TODO_LIST Quality gaps section, the "Contrast audit" row**
@@ -168,8 +168,8 @@ routing applies).
    line + saved-token line). **→ routed to TODO_LIST Quality gaps section, the "Consumer adapter output test" row**
 9. ~~Date the UX CHANGELOG entries inline (house style).~~ **NOT-DO — the dated section is the convention; the 0.1.0 entries carry no inline dates.**
 10. ~~Reproduce `govulncheck` green under `GOTOOLCHAIN=go1.27.5` locally.~~ done — reproduced: GOTOOLCHAIN=go1.27.5 govulncheck ./... answers No vulnerabilities found
-11. Remote CI run on HEAD and on the tag once billing allows; triage the
-    first real run. **→ routed to TODO_LIST Release section, the "Release v0.2.0" row**
+11. ~~Remote CI run on HEAD and on the tag once billing allows; triage the~~
+    ~~first real run.~~ done — CI runs 49195989616 on HEAD and 49196707006 on the tag both passed
 12. Decide the "Redirect-address echo" open question (error text vs the
     README security note) — owner ruling pending in ROADMAP. **→ routed to ROADMAP Open questions section, the "Redirect-address echo" item**
 13. Decide the "Silent cleanup failure" open question (a failed record
@@ -190,8 +190,8 @@ routing applies).
     ~~it (its govulncheck row predates the 1.27.4/1.27.5 split).~~ done — the 2026-12-06 report now carries the Go 1.27.4/1.27.5 govulncheck note
 25. ~~README: document the 403 mismatch page explicitly in the security~~
     ~~notes (it is only in CHANGELOG and code today).~~ done — the README security notes name the 403 mismatch page (2026-12-14)
-26. Pin HEAD/behavior coherence: re-run the guide's verified code blocks
-    at the tag (the readme gate does this locally; do it on the release). **→ routed to TODO_LIST Release section, the "Release v0.2.0" row**
+26. ~~Pin HEAD/behavior coherence: re-run the guide's verified code blocks~~
+    ~~at the tag (the readme gate does this locally; do it on the release).~~ done — CI ran the readme/example gate at the tag commit `1fca796`
 27. Consider printing the listening address before the URL (e). **→ routed to ROADMAP Open questions section, the "Waiting-line order" item**
 28. Consider a success line contract: SDK prints it vs consumer prints it;
     document the winner in doc.go and README. **→ routed to ROADMAP Open questions section, the "Success-line ownership" item**
@@ -226,20 +226,20 @@ routing applies).
     wants the non-goal prose hardened into doctrine. **→ routed to ROADMAP Ideas section, the "Loopback UX doctrine note" item**
 43. Decide whether `pim-sync auth` should suppress/echo the SDK waiting
     line under its own advice formatter (adapter UX call). **→ routed to TODO_LIST Quality gaps section, the "Consumer waiting-line policy" row**
-44. Verify the example_test.go flow still compiles/runs verbatim after
-    v0.2.0 (the readme gate covers it locally; re-check on the tag). **→ routed to TODO_LIST Release section, the "Release v0.2.0" row**
+44. ~~Verify the example_test.go flow still compiles/runs verbatim after~~
+    ~~v0.2.0 (the readme gate covers it locally; re-check on the tag).~~ done — example_test.go compiled and ran in CI at `1fca796`
 45. ~~Sweep for any doc still saying "fifteen package sentinels" if the~~
     ~~count changes later (AGENTS.md and errors.go carry the number).~~ **NOT-DO — the count did not change; the sweep is unnecessary this release.**
 46. Keep the `guard` of the 300-line cap honest: move `guards_test.go`
     helpers before its next edit. **→ routed to TODO_LIST Quality gaps section, the "Split test files at the ceiling" row**
 47. ~~Check whether the daemon's heuristic commits group the v0.2.0 cut~~
     ~~sensibly for the release diff review.~~ **NOT-DO — the auto-commit daemon is outside the repository's control.**
-48. Post-release: watch pkg.go.dev for the rendered doc.go (peer edited
-    it; rendering not verified here). **→ routed to TODO_LIST Release section, the "Release v0.2.0" row**
+48. ~~Post-release: watch pkg.go.dev for the rendered doc.go (peer edited~~
+    ~~it; rendering not verified here).~~ done — pkg.go.dev renders v0.2.0; Cause shows as added in v0.2.0
 49. ~~Backfill a CHANGELOG `Unreleased` "Added: nothing yet" cleanup after~~
     ~~the v0.2.0 cut (the peer's edit leaves placeholder rows).~~ done — the cut leaves the standard Nothing yet placeholders
-50. Re-run the full gate battery immediately before the tag (gates after
-    the last edit, never cached verdicts). **→ routed to TODO_LIST Release section, the "Release v0.2.0" row**
+50. ~~Re-run the full gate battery immediately before the tag (gates after~~
+    ~~the last edit, never cached verdicts).~~ done — the full gate battery ran on `1fca796` before the tag
 
 ## g) Questions I cannot figure out myself
 

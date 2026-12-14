@@ -10,7 +10,6 @@ and `docs/status/2026-12-14_02-49_loopback-ux-polish-and-gates-status.md`.
 
 | ID | Task                                                                                                                                                                                                            | Status |
 | -- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| R1 | Release v0.2.0: choose the scope (`ROADMAP.md` Open questions), cut the CHANGELOG section, tag, then verify the module proxy and pkg.go.dev (`CHANGELOG.md`; report §f 41, 42)                                  | TODO   |
 | R2 | Consumer v0.2.0 bump: record the six behaviour changes in each private CHANGELOG, delete the private cause helpers, and fix the two adapters that misclassify a refresh or a loopback failure (report §f 17-23) | TODO   |
 
 ## Quality gaps
