@@ -3,7 +3,8 @@
 Actionable, bounded work for `go-google-oauth`. Open items only: a completed
 row moves to `CHANGELOG.md`, and an idea or an owner decision lives in
 `ROADMAP.md`. Evidence is the code path plus the report that raised it; the
-source report is `docs/status/2026-12-06_01-58_error-management-rework-uncommitted.md`.
+source reports are `docs/status/2026-12-06_01-58_error-management-rework-uncommitted.md`
+and `docs/status/2026-12-14_02-49_loopback-ux-polish-and-gates-status.md`.
 
 ## Release
 
@@ -32,3 +33,11 @@ source report is `docs/status/2026-12-06_01-58_error-management-rework-uncommitt
 | Q14 | Verify unauthorized_client: confirm Google answers a refresh with it, or map `invalid_client` only (`grant.go:238`; report §f 7)                                                                      | TODO   |
 | Q15 | Strict audit in CI: run the `erraudit` command in `ci.yml`, or stop calling it a gate (`.github/workflows/ci.yml`; report §f 35)                                                                      | TODO   |
 | Q16 | erraudit upstream opt-in: stop asserting the project enforces `samber/oops` unless it is configured (repo: erraudit; report §f 38)                                                                    | TODO   |
+| Q17 | Courtesy page browser check: render the three pages in a real browser (dark mode, narrow viewport, favicon) and record the verdict (`loopback.go`; UX report §f 4, 35)                                | TODO   |
+| Q18 | Courtesy page golden test: pin the full documents, not fragments, so a styling regression fails a test (`loopback_pages_test.go`; UX report §f 5)                                                     | TODO   |
+| Q19 | Contrast audit: WCAG-check the accent colors in the light and dark variants (`loopback.go`; UX report §f 6)                                                                                           | TODO   |
+| Q20 | Split courtesy pages file: move the page renderer out of `loopback.go` before its next edit (two lines of headroom; UX report §f 7)                                                                   | TODO   |
+| Q21 | Consumer adapter output test: pin the auth flow's printed URL and waiting line in an adapter test (repo: pim-sync; UX report §f 8)                                                                    | TODO   |
+| Q22 | Courtesy page render and well-formedness test: render every kind through a template directly and re-parse with HTMLParser (`loopback_pages_test.go`; UX report §f 29, 30)                             | TODO   |
+| Q23 | Robots and favicon test: pin that such probes get no channel send and a harmless page (`loopback.go`; UX report §f 34)                                                                                | TODO   |
+| Q24 | Consumer waiting-line policy: decide whether the consumer's advice formatter suppresses or echoes the waiting line (repo: pim-sync; UX report §f 43)                                                  | TODO   |

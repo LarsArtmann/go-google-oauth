@@ -72,7 +72,8 @@ toolchain, not this module.
   constant-time state match succeeds.
 - A stale or forged redirect leaves it: `ErrStaleSignIn` removes nothing.
 - The loopback runner clears it on every exit (success, server error, or
-  context end).
+  context end); its receiver reads headers within 5 seconds and drains within
+  1 second, bounds that hold for the courtesy page bodies.
 - The paste flow keeps it until completion, so the operator can retry.
 
 ## Google redirect rules

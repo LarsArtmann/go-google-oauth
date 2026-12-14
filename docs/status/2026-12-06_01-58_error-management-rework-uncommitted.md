@@ -25,6 +25,11 @@ Committed as `6da371a` and pushed; CI run 47606620793 passed on it.
 | Markdown format  | `dprint check .`                                                                               | clean, re-run after this report was written                          |
 | File size rule   | `wc -l *.go googletest/*.go`                                                                   | largest file 300 lines (`guards_test.go`)                            |
 
+`govulncheck` note (2026-12-14): the row above is what the scan answered at
+report time. A local scan on Go 1.27.4 now reports five standard-library
+findings (GO-2026-7052 among them) that Go 1.27.5 fixes; `GOTOOLCHAIN=go1.27.5
+govulncheck ./...` answers "No vulnerabilities found."
+
 Statement coverage of the new or changed functions, from the same run:
 `Cause` 100%, `classifyRefreshError` 100%, `LoadClient` 100%,
 `ParseRedirect` 100%, `generateState` 100%, `RunLoopbackSignIn` 88.2%,

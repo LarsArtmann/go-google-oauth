@@ -302,6 +302,8 @@ persist reaches `OnPersistFailure` instead of the caller.
 - The state is 32 random bytes; the compare against the record is constant time.
 - The authorization URL carries a PKCE S256 challenge, so a stolen code alone is worthless.
 - The record is consumed once; a forged or stale redirect cannot destroy the sign-in in flight.
+- A loopback redirect whose state matches no sign-in answers `403` with an
+  explanation page; nothing is consumed and the sign-in in flight survives.
 - Nothing is stored without a refresh token: a grant that cannot renew is refused instead of replacing a working one.
 - Files are written atomically with permission 0600 into directories 0700.
 - Loopback redirects are a Desktop-client feature; a web client must register

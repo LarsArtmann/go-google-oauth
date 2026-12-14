@@ -6,7 +6,7 @@ nothing here is a commitment until it is scoped and a consumer demands it.
 ## Ideas
 
 - **Documentation website.** Built with the website-launch skill once the API
-  has shipped and settled at v0.1.0.
+  settles at v1.0.0.
 - **Constructor from parts for env-held credentials.** `LoadClient` reads a
   credentials file; deployments that hold `client_id` and `client_secret` in
   environment variables would need a parts-based constructor instead. Add it
@@ -17,11 +17,11 @@ nothing here is a commitment until it is scoped and a consumer demands it.
 - **Revocation hook on the grant.** `Grant.OnRevoked func(error)`, called when
   a refresh is classified as a dead grant, so a consumer can record the fact
   at its own boundary (an audit row, a domain event, a health signal). A
-  candidate for v0.2.0; add it when the first consumer needs more than polling
+  candidate for v0.3.0; add it when the first consumer needs more than polling
   `GrantRevoked` on the error.
 - **Context-free file helpers.** One consumer kept its own `LoadToken` and
   `SaveToken` because the SDK's file API is a `Store` whose five methods all
-  take a context. Before v0.2.0 decide whether a context-free pair belongs
+  take a context. Before v0.3.0 decide whether a context-free pair belongs
   here or stays in the consumer.
 - **Exchange-code classification.** Classify an exchange failure by Google's
   code (`invalid_grant`, `redirect_uri_mismatch`, `invalid_client`) instead of
@@ -30,15 +30,23 @@ nothing here is a commitment until it is scoped and a consumer demands it.
   dead-grant page never enters the core package; if two consumers want the
   same page, it ships as a separate sub-module that only its users import. Not
   planned until a consumer asks.
+- **Status report index.** A `docs/status/README.md` convention (the pim-sync
+  pattern) once the corpus outgrows a handful of reports; two live reports do
+  not need one yet.
+- **Loopback UX doctrine note.** An ADR-sized note recording the loopback
+  UX decisions if the non-goal prose ever needs hardening into doctrine.
+
+## Decided
+
+- **Release scope (2026-12-14).** v0.2.0 ships the sentinel rework and the
+  loopback UX polish alone; the revocation hook and the context-free file
+  helpers wait for v0.3.0.
 
 ## Open questions
 
 Owner decisions, not commitments. Each names a question the code cannot
 answer by itself.
 
-- **Release scope.** Is the sentinel rework its own minor release, or does it
-  wait for the other v0.2.0 candidates (revocation hook, context-free file
-  helpers)?
 - **Fix-clause length budget.** Operator-facing messages name their fix after
   the cause; one clause is about 110 characters and the budget is undecided.
 - **Redirect-address echo.** `ErrRedirectNoCode` and `ErrRedirectNoState`
@@ -52,6 +60,17 @@ answer by itself.
   observable without the `OnPersistFailure` hook.
 - **ClientRejected helper.** Decide whether a `ClientRejected(err) bool`
   belongs beside `GrantRevoked`.
+- **Waiting-line order.** The loopback flow prints the URL, then the waiting
+  address; on a wrapped terminal the address is easy to miss. Print the address
+  first?
+- **Success-line ownership.** After a granted loopback sign-in the SDK returns
+  silently and the consumer prints the next line; decide whether the SDK owns a
+  terminal success line instead.
+- **Page language.** The courtesy pages are fixed `en`; decide whether `lang`
+  negotiation is wanted or plain English is the doctrine.
+- **Mismatch status semantics.** The no-sign-in page keeps `403` (honest HTTP
+  semantics) with an explanation body; decide whether `200` is the better
+  answer for naive monitors.
 
 ## Deliberate non-goals
 

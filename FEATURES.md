@@ -1,9 +1,9 @@
 # Features
 
-Honest inventory of what `go-google-oauth` does, by status: the v0.1.0
-surface plus the unreleased changes on `master`. The code is the source of
-truth for every entry; the Where column names the file that holds it, and a
-row is DONE only when working code and a passing test sit behind it.
+Honest inventory of what `go-google-oauth` does, by status: the released
+surface plus the changes on `master`. The code is the source of truth for
+every entry; the Where column names the file that holds it, and a row is
+DONE only when working code and a passing test sit behind it.
 
 | Feature                                                                                                                                                                                                                                                                                                     | Status | Where                             |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | --------------------------------- |

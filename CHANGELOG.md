@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Nothing yet.
+
+### Fixed
+
+- Nothing yet.
+
+## [0.2.0] - 2026-12-14
+
+### Added
+
 - Release verification of v0.1.0 (2026-12-04): the module proxy serves the
   annotated tag (commit `54c2645`), a clean-directory
   `go get github.com/larsartmann/go-google-oauth@v0.1.0` builds a program that
@@ -88,5 +98,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The guide `docs/add-a-google-grant.md`: add a Google grant to a
   repository, step by step, with every code block verified to compile.
 
-[Unreleased]: https://github.com/LarsArtmann/go-google-oauth/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/LarsArtmann/go-google-oauth/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/LarsArtmann/go-google-oauth/releases/tag/v0.2.0
 [0.1.0]: https://github.com/LarsArtmann/go-google-oauth/releases/tag/v0.1.0
