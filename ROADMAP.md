@@ -68,6 +68,9 @@ answer by itself.
   terminal success line instead.
 - **Page language.** The courtesy pages are fixed `en`; decide whether `lang`
   negotiation is wanted or plain English is the doctrine.
+- **Post-tag version.** The commits after `v0.2.0` (courtesy split, golden
+  files, dedup pass, refused-client advice on the consumer) ship as v0.2.1
+  (fixes) or v0.3.0 (behaviour); decide before the next tag.
 - **Fake-server benchmark.** The `googletest` fake server stays unmeasured on
   purpose; decide whether a benchmark belongs there before a consumer asks for
   numbers.
