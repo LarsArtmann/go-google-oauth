@@ -1,15 +1,18 @@
 package googleoauth_test
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"testing"
 
+	"golang.org/x/oauth2"
+
 	googleoauth "github.com/larsartmann/go-google-oauth"
 	"github.com/larsartmann/go-google-oauth/googletest"
-	"golang.org/x/oauth2"
 )
 
 // checkCompleteSuccess asserts the full dance's outcome: the grant saved
@@ -193,4 +196,53 @@ func TestCompleteSignInCorruptRecord(t *testing.T) {
 	if errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("CompleteSignInWithCode error = %v, want a cause other than fs.ErrNotExist", err)
 	}
+}
+
+func TestCompleteSignInLeavesExistingGrantUntouchedWithoutRefreshToken(t *testing.T) {
+	t.Parallel()
+
+	_, bound := beginBoundSignin(t, "http://localhost")
+	if err := bound.client.CompleteSignIn(
+		context.Background(),
+		bound.store,
+		googletest.RedirectURL(bound.issued, bound.code),
+	); err != nil {
+		t.Fatalf("first sign-in: %v", err)
+	}
+
+	before, err := os.ReadFile(bound.tokenPath)
+	if err != nil {
+		t.Fatalf("read the stored grant: %v", err)
+	}
+
+	server := googletest.NewTokenServer(t)
+	client := newSignClient(t, server, "http://localhost")
+	store := googleoauth.NewFileStore(bound.tokenPath)
+	signin := beginSign(t, client, store, signOpts(""))
+
+	issued, err := googletest.ParseAuthURL(signin.AuthURL)
+	if err != nil {
+		t.Fatalf("ParseAuthURL: %v", err)
+	}
+
+	code := server.BindCode(issued.Challenge)
+	server.WithholdRefreshToken()
+
+	err = client.CompleteSignIn(
+		context.Background(),
+		store,
+		googletest.RedirectURL(issued, code),
+	)
+	assertError(t, err, googleoauth.ErrNoRefreshToken, nil)
+
+	after, err := os.ReadFile(bound.tokenPath)
+	if err != nil {
+		t.Fatalf("read the stored grant after the refusal: %v", err)
+	}
+
+	if !bytes.Equal(before, after) {
+		t.Error("the stored grant changed when consent returned no refresh token; it must stay byte-identical")
+	}
+
+	assertMissing(t, bound.tokenPath+".state", true)
 }
