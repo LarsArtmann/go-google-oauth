@@ -81,3 +81,17 @@ jobs:
           # run.timeout of .golangci.yml.
           verify: true
           args: --timeout=10m ./...
+      - name: Strict error-handling audit (erraudit)
+        run: go run github.com/larsartmann/erraudit/cmd/erraudit@v0.8.0 lint ./... --max --disable stdlib_constructor --disable generic_return
+
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Documentation corpus gates (docs-gates)
+        run: go run github.com/Artmann-Technologies/docs-gates/cmd/docs-gates@v0.6.0 run .
