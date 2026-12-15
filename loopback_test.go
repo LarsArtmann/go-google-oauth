@@ -249,6 +249,7 @@ func TestRunLoopbackSignInZeroClient(t *testing.T) {
 	t.Parallel()
 
 	var zero googleoauth.Client
+
 	store, tokenPath := newStore(t)
 	out := &loopbackOut{}
 

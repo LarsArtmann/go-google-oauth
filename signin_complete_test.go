@@ -9,10 +9,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"golang.org/x/oauth2"
-
 	googleoauth "github.com/larsartmann/go-google-oauth"
 	"github.com/larsartmann/go-google-oauth/googletest"
+	"golang.org/x/oauth2"
 )
 
 // checkCompleteSuccess asserts the full dance's outcome: the grant saved

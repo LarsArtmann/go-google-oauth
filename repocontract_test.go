@@ -28,6 +28,7 @@ func exportedSentinels(t *testing.T) map[string]string {
 	anyAssign := regexp.MustCompile(`(?m)^\t(Err[A-Z][A-Za-z]*) = ([A-Za-z.]+)\(`)
 
 	sentinels := map[string]string{}
+
 	for _, match := range newLine.FindAllStringSubmatch(source, -1) {
 		if !strings.HasPrefix(match[2], "googleoauth: ") {
 			t.Errorf("%s is a plain errors.New but its text %q lacks the \"googleoauth: \" prefix", match[1], match[2])
@@ -42,7 +43,11 @@ func exportedSentinels(t *testing.T) map[string]string {
 
 	for _, match := range anyAssign.FindAllStringSubmatch(source, -1) {
 		if match[2] != "errors.New" {
-			t.Errorf("%s is assigned %s(...): exported sentinels are plain errors.New values, so identity survives re-wrapping", match[1], match[2])
+			t.Errorf(
+				"%s is assigned %s(...): exported sentinels are plain errors.New values, so identity survives re-wrapping",
+				match[1],
+				match[2],
+			)
 		}
 	}
 
@@ -114,6 +119,7 @@ func TestNoGoFileExceeds300Lines(t *testing.T) {
 		defer file.Close()
 
 		lines := 0
+
 		scanner := bufio.NewScanner(file)
 		for scanner.Scan() {
 			lines++
