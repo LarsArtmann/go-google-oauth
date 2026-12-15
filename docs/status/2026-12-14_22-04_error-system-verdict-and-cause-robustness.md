@@ -169,36 +169,36 @@ is gitignored). Tags unchanged: `v0.1.0`, `v0.2.0`.
 Prioritized by impact. Rows marked R#/Q# exist in `TODO_LIST.md`; the four
 session-new rows (R3, R4, Q28, Q29) were added this session.
 
-| #  | Next thing                                                                                                                    | Row |
-| -- | ----------------------------------------------------------------------------------------------------------------------------- | --- |
-| 1  | Version decision for the `[Unreleased]` work: v0.2.1 fix vs v0.3.0 feature — blocks every release step below                  | R3  |
-| 2  | Cut the next release: CHANGELOG section, gates green in a quiet machine window, annotated tag, owner push                     | R4  |
-| 3  | Verify real Google's `unauthorized_client` refresh answer, or map `invalid_client` only (High, Bug)                           | Q14 |
-| 4  | One-sentinel contract test: every flow failure carries exactly one package sentinel (High)                                    | Q1  |
-| 5  | ErrLoopback bind test: force a failed listener bind via an unexported listen seam (High)                                      | Q3  |
-| 6  | ErrLoopback server test: force a failed redirect server (High)                                                                | Q4  |
-| 7  | Wire `docs-gates run .` into CI or a pre-commit hook — the corpus went red between sessions once and nobody saw it (High, CI) | Q22 |
-| 8  | Strict `erraudit` command in CI, or stop calling it a gate (CI)                                                               | Q15 |
-| 9  | Consumer v0.2.0 bump for the remaining private consumers, plus their `Cause` adoption (At bump)                               | R2  |
-| 10 | ErrNoRefreshToken file-unchanged test: the stored grant stays byte identical when consent returns no refresh token            | Q5  |
-| 11 | LoadClient permission-denied test: `ErrCredentialsLoad` with `fs.ErrPermission`                                               | Q6  |
-| 12 | Stale-state message test: pin the "begin a new sign-in" text                                                                  | Q7  |
-| 13 | Zero-Client loopback test: the zero `Client` path through `RunLoopbackSignIn`                                                 | Q8  |
-| 14 | Cause nil-element join test: pin what `Cause` answers for a join whose cause element is nil (new, this session)               | Q28 |
-| 15 | 300-line guard test: fail on any Go file over 300 lines, the rule AGENTS.md states without a test                             | Q9  |
-| 16 | Split the four test files sitting at 297-300 lines before the next addition                                                   | Q10 |
-| 17 | README sentinel lockstep test: hold the sentinel table to the exported `Err*` names                                           | Q11 |
-| 18 | Sentinel contract test: every exported `Err*` is a plain `errors.New` value with the `googleoauth:` prefix                    | Q12 |
-| 19 | Cause Example: a runnable godoc example, with its README block                                                                | Q13 |
-| 20 | Private sentinel home: move `errNilGrant` beside its three siblings in `errors.go` (new, this session)                        | Q29 |
-| 21 | Courtesy page browser check: render the three pages in a real browser (dark mode, narrow viewport, favicon)                   | Q17 |
-| 22 | Inspect the 7 filtered suppressed `art-dupl` groups once and record what the filter hides                                     | Q23 |
-| 23 | Spot-check a sample of the 106 non-actionable clone groups for a hidden harmful clone                                         | Q24 |
-| 24 | Record the `art-dupl --type-aware -t 1` numbers in AGENTS Commands from a reproduced run                                      | Q25 |
-| 25 | erraudit upstream opt-in: stop asserting the project enforces `samber/oops` unless configured (repo: erraudit)                | Q16 |
-| 26 | docs-gates annotator: place a routed verdict at the END of a multi-line prose item (repo: docs-gates)                         | Q26 |
-| 27 | docs-gates guard: no routed arrow may cite a removed row (repo: docs-gates)                                                   | Q27 |
-| 28 | Reword the freshness-driven CHANGELOG sentence at release time so it reads human-first (part of the R4 CHANGELOG section)     | R4  |
+| #      | Next thing                                                                                                                    | Row                                             |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| 1      | Version decision for the `[Unreleased]` work: v0.2.1 fix vs v0.3.0 feature — blocks every release step below                  | R3                                              |
+| 2      | Cut the next release: CHANGELOG section, gates green in a quiet machine window, annotated tag, owner push                     | R4                                              |
+| 3      | Verify real Google's `unauthorized_client` refresh answer, or map `invalid_client` only (High, Bug)                           | Q14                                             |
+| 4      | One-sentinel contract test: every flow failure carries exactly one package sentinel (High)                                    | Q1                                              |
+| 5      | ErrLoopback bind test: force a failed listener bind via an unexported listen seam (High)                                      | Q3                                              |
+| 6      | ErrLoopback server test: force a failed redirect server (High)                                                                | Q4                                              |
+| 7      | Wire `docs-gates run .` into CI or a pre-commit hook — the corpus went red between sessions once and nobody saw it (High, CI) | Q22                                             |
+| 8      | Strict `erraudit` command in CI, or stop calling it a gate (CI)                                                               | Q15                                             |
+| 9      | Consumer v0.2.0 bump for the remaining private consumers, plus their `Cause` adoption (At bump)                               | R2                                              |
+| 10     | ErrNoRefreshToken file-unchanged test: the stored grant stays byte identical when consent returns no refresh token            | Q5                                              |
+| ~~11~~ | ~~LoadClient permission-denied test: `ErrCredentialsLoad` with `fs.ErrPermission`~~                                           | ~~Q6~~ done — `TestLoadClientPermissionDenied`  |
+| ~~12~~ | ~~Stale-state message test: pin the "begin a new sign-in" text~~                                                              | ~~Q7~~ done — `TestStaleSignInNamesItsFix`      |
+| ~~13~~ | ~~Zero-Client loopback test: the zero `Client` path through `RunLoopbackSignIn`~~                                             | ~~Q8~~ done — `TestRunLoopbackSignInZeroClient` |
+| 14     | Cause nil-element join test: pin what `Cause` answers for a join whose cause element is nil (new, this session)               | Q28                                             |
+| 15     | 300-line guard test: fail on any Go file over 300 lines, the rule AGENTS.md states without a test                             | Q9                                              |
+| 16     | Split the four test files sitting at 297-300 lines before the next addition                                                   | Q10                                             |
+| 17     | README sentinel lockstep test: hold the sentinel table to the exported `Err*` names                                           | Q11                                             |
+| 18     | Sentinel contract test: every exported `Err*` is a plain `errors.New` value with the `googleoauth:` prefix                    | Q12                                             |
+| 19     | Cause Example: a runnable godoc example, with its README block                                                                | Q13                                             |
+| 20     | Private sentinel home: move `errNilGrant` beside its three siblings in `errors.go` (new, this session)                        | Q29                                             |
+| 21     | Courtesy page browser check: render the three pages in a real browser (dark mode, narrow viewport, favicon)                   | Q17                                             |
+| 22     | Inspect the 7 filtered suppressed `art-dupl` groups once and record what the filter hides                                     | Q23                                             |
+| 23     | Spot-check a sample of the 106 non-actionable clone groups for a hidden harmful clone                                         | Q24                                             |
+| 24     | Record the `art-dupl --type-aware -t 1` numbers in AGENTS Commands from a reproduced run                                      | Q25                                             |
+| 25     | erraudit upstream opt-in: stop asserting the project enforces `samber/oops` unless configured (repo: erraudit)                | Q16                                             |
+| 26     | docs-gates annotator: place a routed verdict at the END of a multi-line prose item (repo: docs-gates)                         | Q26                                             |
+| 27     | docs-gates guard: no routed arrow may cite a removed row (repo: docs-gates)                                                   | Q27                                             |
+| 28     | Reword the freshness-driven CHANGELOG sentence at release time so it reads human-first (part of the R4 CHANGELOG section)     | R4                                              |
 
 Beyond the tracked backlog (idea-level, no row): revisit the plain-sentinel
 vs go-error-family doctrine for a future v1.0 (see question 3); consider a
