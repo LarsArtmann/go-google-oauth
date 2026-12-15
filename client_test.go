@@ -269,3 +269,24 @@ func TestIsLoopbackHost(t *testing.T) {
 		})
 	}
 }
+
+func TestLoadClientPermissionDenied(t *testing.T) {
+	t.Parallel()
+
+	if os.Geteuid() == 0 {
+		t.Skip("root reads every file; permission cannot be denied")
+	}
+
+	path := filepath.Join(t.TempDir(), "client_secret.json")
+	if err := os.WriteFile(path, []byte(`{"installed":{}}`), 0o600); err != nil {
+		t.Fatalf("write credentials: %v", err)
+	}
+
+	if err := os.Chmod(path, 0o000); err != nil {
+		t.Fatalf("chmod credentials: %v", err)
+	}
+
+	_, err := googleoauth.LoadClient(path)
+
+	assertError(t, err, googleoauth.ErrCredentialsLoad, fs.ErrPermission)
+}

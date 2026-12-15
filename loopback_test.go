@@ -244,3 +244,18 @@ func TestRunLoopbackSignInLoginHintAndScopes(t *testing.T) {
 		}
 	}
 }
+
+func TestRunLoopbackSignInZeroClient(t *testing.T) {
+	t.Parallel()
+
+	var zero googleoauth.Client
+	store, tokenPath := newStore(t)
+	out := &loopbackOut{}
+
+	err := zero.RunLoopbackSignIn(t.Context(), store, signOpts(""), out)
+
+	assertError(t, err, googleoauth.ErrNoRedirectURI, nil,
+		"a web client cannot use loopback", "register the address")
+	assertMissing(t, tokenPath+".state", true)
+	assertMissing(t, tokenPath, true)
+}
