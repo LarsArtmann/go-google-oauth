@@ -127,6 +127,8 @@ func TestNoGoFileExceeds300Lines(t *testing.T) {
 			lines++
 		}
 
+		t.Logf("WALKED %s = %d lines", path, lines) // TEMP
+
 		if scanErr := scanner.Err(); scanErr != nil {
 			return scanErr
 		}
