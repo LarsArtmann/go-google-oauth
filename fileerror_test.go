@@ -118,7 +118,7 @@ var fileFailures = []fileFailure{
 	{
 		name: "a corrupt body", kind: googleoauth.FileParse, verb: "decode",
 		misses: fs.ErrNotExist,
-		stage: func(t *testing.T, path string) { seedFile(t, path, corruptBody) },
+		stage:  func(t *testing.T, path string) { seedFile(t, path, corruptBody) },
 	},
 }
 
