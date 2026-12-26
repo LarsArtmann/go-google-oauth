@@ -189,6 +189,10 @@ func assertFileError(t *testing.T, err error, sentinel error, file string, failu
 	}
 }
 
+// TestFileErrorClassifiesReadFromDecode checks every reader against every
+// way its file fails: the sentinel, the *FileError and its kind, the old
+// classifications, and a message that still names the step, the file and
+// the fix.
 func TestFileErrorClassifiesReadFromDecode(t *testing.T) {
 	t.Parallel()
 
@@ -200,8 +204,6 @@ func TestFileErrorClassifiesReadFromDecode(t *testing.T) {
 				file, err := stageLoadFailure(t, loader, failure)
 
 				assertFileError(t, err, loader.sentinel, file, failure)
-
-				// The whole message still names the step, the file and the fix.
 				assertError(t, err, nil, nil, failure.verb+" "+file+":", loader.fix)
 			})
 		}
@@ -212,8 +214,9 @@ func TestFileErrorClassifiesReadFromDecode(t *testing.T) {
 // a load failure now that a *FileError sits beside the sentinel: the
 // FileError itself, not the bare read or decode error under it. Cause opens
 // joins only, and the FileError is a plain wrap above that error, so the
-// join's second element is the cause. Nothing is lost: a consumer that needs
-// the inner error reads FileError.Err or matches it with errors.AsType.
+// join's second element is the cause, through a consumer's own plain wrap
+// above the library's as well. Nothing is lost: a consumer that needs the
+// inner error reads FileError.Err or matches it with errors.AsType.
 func TestCauseAnswersTheFileError(t *testing.T) {
 	t.Parallel()
 
@@ -229,10 +232,7 @@ func TestCauseAnswersTheFileError(t *testing.T) {
 					t.Fatalf("error = %v, want a *FileError in its chain", err)
 				}
 
-				// A consumer's own wrap above the library's is seen through.
-				wrapped := fmt.Errorf("start: %w", err)
-
-				for _, from := range []error{err, wrapped} {
+				for _, from := range []error{err, fmt.Errorf("start: %w", err)} {
 					cause := googleoauth.Cause(from, loader.sentinel)
 					if !sameError(cause, fileErr) {
 						t.Errorf("Cause(%v, %v) = %v, want the *FileError beside the sentinel (%v)",
