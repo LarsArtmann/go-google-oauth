@@ -32,6 +32,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `SaveGrantFile(path, token)`: the context-free write of a grant, so
   consumers without a context in hand inherit the atomic 0600 write and the
   nil-token refusal of the file store unchanged.
+- `FileError` (`Kind` `FileRead` or `FileParse`, `Path`, `Err`): the typed
+  cause beside the sentinel when a grant, a sign-in record or a credentials
+  file cannot be loaded, so consumers tell a missing or unreadable file from
+  a corrupt one with `errors.AsType[*FileError]` and its `Kind`, not by
+  digging the `*fs.PathError` out of the cause chain. The sentinel contract
+  is unchanged: `ErrNoGrant`, `ErrNoSignIn` and `ErrCredentialsLoad` still
+  match, the chain still reaches `fs.ErrNotExist` and still yields the
+  `*fs.PathError` for a read failure, and the fix hints stay in the
+  messages.
+
+### Changed
+
+- Load-failure messages may differ while sentinels and causes are
+  unchanged: a file that cannot be read now names the step
+  (`read <path>: ...`), and a corrupt grant or sign-in record names its
+  file (`decode <path>: ...`). `Cause(err, sentinel)` now answers the
+  `*FileError` beside the sentinel, which unwraps to the read or decode
+  error it answered before.
 
 ### Fixed
 
