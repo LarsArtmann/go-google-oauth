@@ -24,6 +24,11 @@ const (
 // stateFileSuffix extends the token path to the sign-in record path.
 const stateFileSuffix = ".state"
 
+// SignInRecordPath extends a grant's token path to its sign-in record path.
+func SignInRecordPath(tokenPath string) string {
+	return tokenPath + stateFileSuffix
+}
+
 // freshSignInHint names the fix for a missing or corrupt grant or sign-in
 // record.
 const freshSignInHint = "a fresh sign-in writes a new one"
@@ -139,7 +144,7 @@ func (s FileStore) ClearSignIn(ctx context.Context) error {
 
 // recordPath is the path of the sign-in record file, next to the grant.
 func (s FileStore) recordPath() string {
-	return s.tokenPath + stateFileSuffix
+	return SignInRecordPath(s.tokenPath)
 }
 
 // writePrivate writes body to path atomically: the parent directory is
