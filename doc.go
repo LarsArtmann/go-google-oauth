@@ -23,7 +23,16 @@
 //     answered invalid_client or unauthorized_client reports
 //     ErrClientRejected.
 //   - Files. FileStore keeps the grant at the token path and the sign-in
-//     record next to it, written atomically with restrictive permissions.
+//     record next to it, written atomically with restrictive permissions;
+//     LoadGrantFile and SaveGrantFile delegate to a FileStore without a
+//     context, so a one-shot reader need not carry one.
+//
+// One transport seam is easy to miss: the code exchange that completes a
+// sign-in and every refresh are x/oauth2's own calls, and x/oauth2 takes
+// their client from the context the caller passes around (oauth2.HTTPClient
+// in ctx, http.DefaultClient otherwise), not from the transport handed to
+// Grant.HTTPClient. That base bounds only the calls the returned client
+// makes itself, so a timeout or budget on renewals belongs in the context.
 //
 // The package deliberately is not:
 //

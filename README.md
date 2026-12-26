@@ -139,6 +139,17 @@ if err != nil {
 }
 ```
 
+The `base` argument to `Grant.HTTPClient` bounds only the calls the returned
+client makes itself. The code exchange that completes a sign-in and every
+refresh are `x/oauth2`'s own calls, and `x/oauth2` takes their client from the
+context the caller passes around (`oauth2.HTTPClient` in `ctx`,
+`http.DefaultClient` otherwise), so a timeout or budget on renewals must be
+set in the context, not in `base`.
+
+`LoadGrantFile` and `SaveGrantFile` are the context-free seam for one-shot
+readers: they delegate to a `FileStore` at the given path, so a CLI check
+needs no context.
+
 ### Run the whole flow without Google
 
 `go test` runs this block. The only stand-in is the token endpoint: the
