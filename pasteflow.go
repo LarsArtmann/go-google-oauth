@@ -51,13 +51,7 @@ var errNilRead = errors.New("googleoauth: read is nil; pass a function that retu
 // completion of a matching redirect consumes it, so the operator can retry
 // or finish the sign-in in a later run. Nothing is printed on success; the
 // caller owns that line.
-func (c Client) RunPasteSignIn(
-	ctx context.Context,
-	store Store,
-	opts SignInOptions,
-	out io.Writer,
-	read func() string,
-) error {
+func (c Client) RunPasteSignIn(ctx context.Context, store Store, opts SignInOptions, out io.Writer, read func() string) error {
 	if out == nil {
 		return errNilWriter
 	}
