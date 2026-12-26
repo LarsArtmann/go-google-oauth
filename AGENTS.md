@@ -45,6 +45,7 @@ toolchain, not this module.
 | `errors.go`                 | the fifteen package sentinels, `GrantRevoked` and `Cause`                                     |
 | `store.go`                  | the `Store` interface and `SignInRecord`                                                      |
 | `filestore.go`              | `FileStore` and the on-disk formats                                                           |
+| `fileerror.go`              | `FileError`: the read-vs-parse classification of file loads (`FileRead`, `FileParse`)         |
 | `grantfile.go`              | `LoadGrantFile`/`SaveGrantFile`: the context-free grant file helpers                          |
 | `signin.go`                 | `BeginSignIn`, `MatchesSignIn`, `ParseRedirect`, `CompleteSignIn*`                            |
 | `grant.go`                  | `Grant`, the persisting token source, `LoadGrant`                                             |
@@ -92,6 +93,12 @@ toolchain, not this module.
 
 - Sentinels are plain stdlib `errors.New` values in one package-level var
   block; match them with `errors.Is`.
+- A load failure of a built-in file seam (`LoadClient`, `FileStore.LoadGrant`,
+  `FileStore.LoadSignIn`) carries a `*FileError` (`FileRead` or `FileParse`
+  beside the path and cause) inside its sentinel join: consumers classify
+  read-vs-parse with `errors.AsType[*FileError]`, and the underlying
+  `*fs.PathError` stays reachable through `FileError.Unwrap`. Writes carry
+  no `FileError`.
 - Wrapping keeps the cause (`fmt.Errorf("...: %w", err)`); a sentinel and its
   cause travel together via two `%w`
   (`fmt.Errorf("%w: %w", ErrNoGrant, err)`), and `Cause(err, sentinel)`
