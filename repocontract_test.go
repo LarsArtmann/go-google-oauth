@@ -101,16 +101,18 @@ func TestNoGoFileExceeds300Lines(t *testing.T) {
 		}
 
 		if entry.IsDir() {
-			if strings.HasPrefix(entry.Name(), ".") || entry.Name() == "testdata" {
+			// The walk root itself is named ".", so the hidden-name check must
+			// exempt it or SkipDir here would vacate the whole walk.
+			if path != "." && (strings.HasPrefix(entry.Name(), ".") || entry.Name() == "testdata") {
 				return filepath.SkipDir
 			}
 
 			return nil
 		}
 
-		if !strings.HasSuffix(path, ".go") {
-			return nil
-		}
+	if strings.HasPrefix(path, ".") || !strings.HasSuffix(path, ".go") {
+		return nil
+	}
 
 		file, openErr := os.Open(path)
 		if openErr != nil {
