@@ -288,3 +288,15 @@ func TestFileStoreClearSignInIdempotent(t *testing.T) {
 		t.Fatalf("second clearing failed: %v", err)
 	}
 }
+
+func TestSignInRecordPath(t *testing.T) {
+	t.Parallel()
+
+	if got, want := googleoauth.SignInRecordPath("tokens/google.json"), "tokens/google.json.state"; got != want {
+		t.Errorf("SignInRecordPath(\"tokens/google.json\") = %q, want %q", got, want)
+	}
+
+	if got, want := googleoauth.SignInRecordPath(""), ".state"; got != want {
+		t.Errorf("SignInRecordPath(\"\") = %q, want %q", got, want)
+	}
+}
