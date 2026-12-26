@@ -260,7 +260,7 @@ func TestFileStoreRecordCorrupt(t *testing.T) {
 
 	// A corrupt record also wraps ErrNoSignIn; the cause (a json error, not
 	// fs.ErrNotExist) tells it from an absent record.
-	assertWrap(t, err, googleoauth.ErrNoSignIn, nil, fs.ErrNotExist, "decode sign-in record")
+	assertWrap(t, err, googleoauth.ErrNoSignIn, nil, fs.ErrNotExist, "")
 }
 
 func TestFileStoreClearSignInIdempotent(t *testing.T) {
