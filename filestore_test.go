@@ -19,8 +19,7 @@ import (
 // so directory creation is exercised, together with the token path.
 func newStore(t *testing.T) (googleoauth.FileStore, string) {
 	t.Helper()
-
-	path := filepath.Join(t.TempDir(), "google", "token.json")
+		path := filepath.Join(t.TempDir(), "google", "token.json")
 
 	return googleoauth.NewFileStore(path), path
 }
@@ -28,8 +27,7 @@ func newStore(t *testing.T) (googleoauth.FileStore, string) {
 // seedFile writes content to path, for tests that stage a store by hand.
 func seedFile(t *testing.T, path, content string) {
 	t.Helper()
-
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		t.Fatalf("create directory %s: %v", filepath.Dir(path), err)
 	}
 
@@ -43,15 +41,10 @@ func seedFile(t *testing.T, path, content string) {
 func assertPerms(t *testing.T, path string, wantFilePerm fs.FileMode, dir string, wantDirPerm fs.FileMode) {
 	t.Helper()
 
-	for _, tt := range []struct {
-		path string
-		want fs.FileMode
-	}{{path, wantFilePerm}, {dir, wantDirPerm}} {
+	for _, tt := range []struct{ path string; want fs.FileMode }{{path, wantFilePerm}, {dir, wantDirPerm}} {
 		info, err := os.Stat(tt.path)
 		if err != nil {
 			t.Fatalf("stat %s: %v", tt.path, err)
-
-			return
 		}
 
 		if got := info.Mode().Perm(); got != tt.want {
@@ -65,8 +58,7 @@ func assertPerms(t *testing.T, path string, wantFilePerm fs.FileMode, dir string
 // (when not empty).
 func assertWrap(t *testing.T, err error, want, cause, absent error, text string) {
 	t.Helper()
-
-	if err == nil {
+		if err == nil {
 		t.Fatalf("succeeded, want error wrapping %v", want)
 	}
 
