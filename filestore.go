@@ -117,7 +117,7 @@ func (s FileStore) LoadSignIn(ctx context.Context) (SignInRecord, error) {
 
 	var record SignInRecord
 	if err := json.UnmarshalRead(strings.NewReader(trimmed), &record); err != nil {
-		return SignInRecord{}, fmt.Errorf("%w: decode sign-in record: %w; %s", ErrNoSignIn,
+		return SignInRecord{}, fmt.Errorf("%w: %w; %s", ErrNoSignIn,
 			&FileError{Kind: FileParse, Path: path, Err: err}, freshSignInHint)
 	}
 
