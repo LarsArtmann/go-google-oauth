@@ -22,6 +22,7 @@ func LoadClient
 func MatchesSignIn
 func NewFileStore
 func ParseRedirect
+func SignInRecordPath
 googletest/ field Exchange.Code
 googletest/ field Exchange.RedirectURI
 googletest/ field Exchange.Verifier

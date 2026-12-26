@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one-shot code.
 - The courtesy page renderer lives in `courtesy.go` (moved out of
   `loopback.go`; no behavior change, the receiver stays put).
+- `SignInRecordPath(tokenPath)` exported: consumers stop re-deriving the
+  frozen `<tokenPath>.state` sign-in record path by hand.
 
 ### Fixed
 

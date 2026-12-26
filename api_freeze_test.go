@@ -28,7 +28,7 @@ func TestExportedSurfaceIsFrozen(t *testing.T) {
 
 	root := filepath.Dir(thisFile)
 
-	const surfaceDeclarationsPerPackage = 48
+	const surfaceDeclarationsPerPackage = 49
 
 	actual := make([]string, 0, 2*surfaceDeclarationsPerPackage)
 	actual = append(actual, collectExportedSurface(t, root)...)
