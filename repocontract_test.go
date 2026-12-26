@@ -110,9 +110,9 @@ func TestNoGoFileExceeds300Lines(t *testing.T) {
 			return nil
 		}
 
-	if strings.HasPrefix(path, ".") || !strings.HasSuffix(path, ".go") {
-		return nil
-	}
+		if strings.HasPrefix(path, ".") || !strings.HasSuffix(path, ".go") {
+			return nil
+		}
 
 		file, openErr := os.Open(path)
 		if openErr != nil {
