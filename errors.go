@@ -34,6 +34,13 @@ var (
 	// errors.Is with context.Canceled or context.DeadlineExceeded.
 	ErrLoopback = errors.New("googleoauth: loopback sign-in failed")
 
+	// ErrPaste reports that the paste sign-in could not run or finish: its
+	// instructions could not be printed, or the caller's context ended
+	// before a redirect was pasted. The cause is kept, so an ended context
+	// still answers errors.Is with context.Canceled or
+	// context.DeadlineExceeded.
+	ErrPaste = errors.New("googleoauth: paste sign-in failed")
+
 	// ErrNoGrant reports that the store holds no readable grant. The cause
 	// (why the grant is unreadable) is kept.
 	ErrNoGrant = errors.New("googleoauth: no stored grant")
@@ -79,6 +86,12 @@ var (
 
 	// ErrRedirectNoState reports that a redirect address carries no state.
 	ErrRedirectNoState = errors.New("googleoauth: redirect carries no state")
+
+	// ErrConsentRefused reports that the user refused the consent: the
+	// redirect Google sent back carries an OAuth error (access_denied) in
+	// place of the code. The cause, Google's error and description text, is
+	// kept. Nothing was shared, and a new sign-in asks again.
+	ErrConsentRefused = errors.New("googleoauth: consent was refused; nothing was shared")
 )
 
 // errNilStore answers every entry point that receives a nil Store: a caller
