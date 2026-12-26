@@ -5,7 +5,12 @@ package googleoauth_test
 
 // exportedSurfaceOracle is the frozen public surface: one rendered line per
 // exported declaration, sorted, googletest lines prefixed "googletest/ ".
-const exportedSurfaceOracle = `field Grant.OnPersistFailure
+const exportedSurfaceOracle = `const FileParse
+const FileRead
+field FileError.Err
+field FileError.Kind
+field FileError.Path
+field Grant.OnPersistFailure
 field SignIn.AuthURL
 field SignIn.CallbackURL
 field SignIn.State
@@ -55,6 +60,8 @@ iface Store.LoadGrant
 iface Store.LoadSignIn
 iface Store.SaveGrant
 iface Store.SaveSignIn
+method (*FileError) Error
+method (*FileError) Unwrap
 method (Client) BeginSignIn
 method (Client) CallbackFor
 method (Client) CompleteSignIn
@@ -69,6 +76,8 @@ method (FileStore) SaveSignIn
 method (Grant) HTTPClient
 method (Grant) TokenSource
 type Client
+type FileError
+type FileErrorKind
 type FileStore
 type Grant
 type SignIn
