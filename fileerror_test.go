@@ -110,6 +110,7 @@ var fileFailures = []fileFailure{
 			}
 
 			seedFile(t, path, "{}")
+
 			if err := os.Chmod(path, 0o000); err != nil {
 				t.Fatalf("chmod %s: %v", path, err)
 			}
@@ -118,7 +119,11 @@ var fileFailures = []fileFailure{
 	{
 		name: "a corrupt body", kind: googleoauth.FileParse, verb: "decode",
 		misses: fs.ErrNotExist,
-		stage:  func(t *testing.T, path string) { seedFile(t, path, corruptBody) },
+		stage: func(t *testing.T, path string) {
+			t.Helper()
+
+			seedFile(t, path, corruptBody)
+		},
 	},
 }
 
@@ -129,6 +134,7 @@ func stageLoadFailure(t *testing.T, loader fileLoader, failure fileFailure) (str
 
 	path := filepath.Join(t.TempDir(), "token.json")
 	file := path
+
 	if loader.file != nil {
 		file = loader.file(path)
 	}
@@ -242,6 +248,7 @@ func TestCauseAnswersTheFileError(t *testing.T) {
 
 				cause := googleoauth.Cause(err, loader.sentinel)
 				assertError(t, cause, nil, nil, failure.verb+" "+file+":")
+
 				if failure.reaches != nil {
 					assertError(t, cause, nil, failure.reaches)
 				}
