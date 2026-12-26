@@ -54,20 +54,23 @@ func NewFileStore(tokenPath string) FileStore {
 }
 
 // LoadGrant returns the grant stored at the token path. When the store holds
-// no readable grant, the error wraps ErrNoGrant and keeps the cause: a
-// missing file is errors.Is(err, fs.ErrNotExist) and ErrNoGrant at once, and
-// a corrupt file is ErrNoGrant without that cause.
+// no readable grant, the error wraps ErrNoGrant beside a *FileError that
+// keeps the cause: FileRead for a file that cannot be read (errors.Is then
+// reaches fs.ErrNotExist for a missing file), FileParse for a body that
+// cannot be decoded.
 func (s FileStore) LoadGrant(ctx context.Context) (*oauth2.Token, error) {
 	file, err := os.Open(s.tokenPath)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %w; %s", ErrNoGrant, err, freshSignInHint)
+		return nil, fmt.Errorf("%w: %w; %s", ErrNoGrant,
+			&FileError{Kind: FileRead, Path: s.tokenPath, Err: err}, freshSignInHint)
 	}
 
 	defer func() { _ = file.Close() }()
 
 	var token oauth2.Token
 	if err := json.UnmarshalRead(file, &token); err != nil {
-		return nil, fmt.Errorf("%w: %w; %s", ErrNoGrant, err, freshSignInHint)
+		return nil, fmt.Errorf("%w: %w; %s", ErrNoGrant,
+			&FileError{Kind: FileParse, Path: s.tokenPath, Err: err}, freshSignInHint)
 	}
 
 	return &token, nil
@@ -93,15 +96,18 @@ func (s FileStore) SaveGrant(ctx context.Context, token *oauth2.Token) error {
 }
 
 // LoadSignIn returns the sign-in record stored at "<tokenPath>.state". The
-// error wraps ErrNoSignIn when the record is absent or unreadable; the cause
-// tells which: a read error (also not-exist) keeps fs.ErrNotExist, a corrupt
-// body keeps the decode error. A legacy bare-state body (a body that is
-// empty or does not start with "{") decodes to a record that carries only
-// the state.
+// error wraps ErrNoSignIn beside a *FileError when the record is absent or
+// unreadable; the cause tells which: FileRead keeps the read error
+// (fs.ErrNotExist for an absent record), FileParse keeps the decode error of
+// a corrupt body. A legacy bare-state body (a body that is empty or does not
+// start with "{") decodes to a record that carries only the state.
 func (s FileStore) LoadSignIn(ctx context.Context) (SignInRecord, error) {
-	body, err := os.ReadFile(s.recordPath())
+	path := s.recordPath()
+
+	body, err := os.ReadFile(path)
 	if err != nil {
-		return SignInRecord{}, fmt.Errorf("%w: %w; %s", ErrNoSignIn, err, freshSignInHint)
+		return SignInRecord{}, fmt.Errorf("%w: %w; %s", ErrNoSignIn,
+			&FileError{Kind: FileRead, Path: path, Err: err}, freshSignInHint)
 	}
 
 	trimmed := strings.TrimSpace(string(body))
@@ -111,7 +117,8 @@ func (s FileStore) LoadSignIn(ctx context.Context) (SignInRecord, error) {
 
 	var record SignInRecord
 	if err := json.UnmarshalRead(strings.NewReader(trimmed), &record); err != nil {
-		return SignInRecord{}, fmt.Errorf("%w: decode sign-in record: %w; %s", ErrNoSignIn, err, freshSignInHint)
+		return SignInRecord{}, fmt.Errorf("%w: decode sign-in record: %w; %s", ErrNoSignIn,
+			&FileError{Kind: FileParse, Path: path, Err: err}, freshSignInHint)
 	}
 
 	return record, nil

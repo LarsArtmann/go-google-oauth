@@ -71,17 +71,20 @@ type credentialsEntry struct {
 // returns the client it describes. An installed (Desktop) entry wins over a
 // web entry when the file holds both. The first registered redirect URI is
 // the client's default redirect. A file that cannot be read or decoded is
-// ErrCredentialsLoad, a decoded file without usable credentials is
-// ErrNoCredentials, and both name their fix.
+// ErrCredentialsLoad beside a *FileError (FileRead or FileParse), a decoded
+// file without usable credentials is ErrNoCredentials, and both name their
+// fix.
 func LoadClient(path string) (Client, error) {
 	creds, err := os.ReadFile(path)
 	if err != nil {
-		return Client{}, fmt.Errorf("%w: %w; %s", ErrCredentialsLoad, err, credentialsFileHint)
+		return Client{}, fmt.Errorf("%w: %w; %s", ErrCredentialsLoad,
+			&FileError{Kind: FileRead, Path: path, Err: err}, credentialsFileHint)
 	}
 
 	var file credentialsFile
 	if err := json.UnmarshalRead(bytes.NewReader(creds), &file); err != nil {
-		return Client{}, fmt.Errorf("%w: decode %s: %w; %s", ErrCredentialsLoad, path, err, credentialsFileHint)
+		return Client{}, fmt.Errorf("%w: %w; %s", ErrCredentialsLoad,
+			&FileError{Kind: FileParse, Path: path, Err: err}, credentialsFileHint)
 	}
 
 	installed := true
