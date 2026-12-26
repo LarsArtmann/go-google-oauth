@@ -68,6 +68,7 @@ method (Client) CompleteSignIn
 method (Client) CompleteSignInWithCode
 method (Client) LoadGrant
 method (Client) RunLoopbackSignIn
+method (Client) RunPasteSignIn
 method (FileStore) ClearSignIn
 method (FileStore) LoadGrant
 method (FileStore) LoadSignIn
@@ -85,6 +86,7 @@ type SignInOptions
 type SignInRecord
 type Store
 var ErrClientRejected
+var ErrConsentRefused
 var ErrCredentialsLoad
 var ErrExchange
 var ErrGrantRevoked
@@ -95,6 +97,7 @@ var ErrNoRedirectURI
 var ErrNoRefreshToken
 var ErrNoScopes
 var ErrNoSignIn
+var ErrPaste
 var ErrRedirectNoCode
 var ErrRedirectNoState
 var ErrStaleSignIn
