@@ -51,7 +51,13 @@ var errNilRead = errors.New("googleoauth: read is nil; pass a function that retu
 // completion of a matching redirect consumes it, so the operator can retry
 // or finish the sign-in in a later run. Nothing is printed on success; the
 // caller owns that line.
-func (c Client) RunPasteSignIn(ctx context.Context, store Store, opts SignInOptions, out io.Writer, read func() string) error {
+func (c Client) RunPasteSignIn(
+	ctx context.Context,
+	store Store,
+	opts SignInOptions,
+	out io.Writer,
+	read func() string,
+) error {
 	if out == nil {
 		return errNilWriter
 	}
@@ -117,7 +123,7 @@ func (c Client) awaitPastedRedirect(ctx context.Context, store Store, out io.Wri
 
 		line, err := readPastedLine(ctx, read)
 		if err != nil {
-			return fmt.Errorf("%w: wait for the pasted redirect: %w", ErrPaste, err)
+			return err
 		}
 
 		askAgain, err := c.completePasted(ctx, store, line, out)
@@ -131,11 +137,12 @@ func (c Client) awaitPastedRedirect(ctx context.Context, store Store, out io.Wri
 	}
 }
 
-// readPastedLine hands the caller read's next line, or ctx's error when ctx
-// ends first. The read runs on its own goroutine because a read waiting on
-// a terminal ignores the context: a cancelled flow returns at once, and the
-// goroutine it abandons ends with the process. Should the abandoned read
-// still answer, the buffered channel takes it without parking the goroutine.
+// readPastedLine hands the caller read's next line, or the flow's error once
+// ctx ends (ErrPaste beside the context error). The read runs on its own
+// goroutine because a read waiting on a terminal ignores the context: a
+// cancelled flow returns at once, and the goroutine it abandons ends with
+// the process. Should the abandoned read still answer, the buffered channel
+// takes it without parking the goroutine.
 func readPastedLine(ctx context.Context, read func() string) (string, error) {
 	lines := make(chan string, 1)
 
@@ -150,7 +157,7 @@ func readPastedLine(ctx context.Context, read func() string) (string, error) {
 	case line := <-lines:
 		return line, nil
 	case <-ctx.Done():
-		return "", ctx.Err()
+		return "", fmt.Errorf("%w: wait for the pasted redirect: %w", ErrPaste, ctx.Err())
 	}
 }
 
@@ -203,12 +210,13 @@ func consentRefused(line string) (url.Values, bool) {
 // one.
 func refusalCause(query url.Values) error {
 	code, description := query.Get("error"), query.Get("error_description")
-	switch {
-	case code == "":
-		return errors.New("error " + description) //nolint:err113 // Google's text is data, not a static error
-	case description == "":
-		return errors.New(code) //nolint:err113 // Google's text is data, not a static error
-	default:
-		return errors.New(code + ": " + description) //nolint:err113 // Google's text is data, not a static error
+	if code == "" {
+		code = "error" // the redirect carried an error parameter with no code
 	}
+
+	if description == "" {
+		return errors.New(code)
+	}
+
+	return errors.New(code + ": " + description)
 }
