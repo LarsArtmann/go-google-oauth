@@ -45,6 +45,7 @@ toolchain, not this module.
 | `errors.go`                 | the fifteen package sentinels, `GrantRevoked` and `Cause`                                     |
 | `store.go`                  | the `Store` interface and `SignInRecord`                                                      |
 | `filestore.go`              | `FileStore` and the on-disk formats                                                           |
+| `grantfile.go`              | `LoadGrantFile`/`SaveGrantFile`: the context-free grant file helpers                          |
 | `signin.go`                 | `BeginSignIn`, `MatchesSignIn`, `ParseRedirect`, `CompleteSignIn*`                            |
 | `grant.go`                  | `Grant`, the persisting token source, `LoadGrant`                                             |
 | `loopback.go`               | `RunLoopbackSignIn`, the one-shot loopback receiver                                           |
