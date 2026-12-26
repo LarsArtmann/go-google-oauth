@@ -283,6 +283,7 @@ its own error.
 | `ErrNoScopes`        | a sign-in without scopes                                                                        |
 | `ErrNoRedirectURI`   | no redirect anywhere: no automatic callback and no registered default                           |
 | `ErrLoopback`        | the loopback sign-in could not run or finish (cause kept)                                       |
+| `ErrPaste`           | the paste sign-in could not run or finish: print, prompt or wait failed (cause kept)            |
 | `ErrNoGrant`         | the store holds no readable grant (cause kept)                                                  |
 | `ErrGrantRevoked`    | a token refresh answered `invalid_grant`; only a fresh sign-in fixes it                         |
 | `ErrClientRejected`  | a token refresh answered `invalid_client` or `unauthorized_client`; a sign-in does not fix it   |
@@ -293,11 +294,14 @@ its own error.
 | `ErrStoreWrite`      | a store write failed: the record or the grant (cause kept)                                      |
 | `ErrRedirectNoCode`  | no code can be read from the redirect address (cause kept when it cannot be parsed)             |
 | `ErrRedirectNoState` | the redirect address carries no state                                                           |
+| `ErrConsentRefused`  | the user refused the consent: the redirect carries Google's error (cause kept); nothing shared  |
 
 Every failure of a flow carries exactly one package sentinel (a nil `Store`
 has its own, unexported): `LoadClient` answers `ErrCredentialsLoad` or
 `ErrNoCredentials`, `RunLoopbackSignIn` answers `ErrLoopback` or the sentinel
-of the step that failed, and `CompleteSignInWithCode` has a closed taxonomy:
+of the step that failed, `RunPasteSignIn` answers `ErrPaste`,
+`ErrConsentRefused` or the sentinel of the step that failed, and
+`CompleteSignInWithCode` has a closed taxonomy:
 every failure is exactly one of `ErrNoSignIn`, `ErrStaleSignIn`,
 `ErrExchange`, `ErrNoRefreshToken` or `ErrStoreWrite`; a stale or forged
 state leaves the record in place.
