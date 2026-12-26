@@ -19,9 +19,11 @@ func Cause
 func GrantRevoked
 func IsLoopbackHost
 func LoadClient
+func LoadGrantFile
 func MatchesSignIn
 func NewFileStore
 func ParseRedirect
+func SaveGrantFile
 func SignInRecordPath
 googletest/ field Exchange.Code
 googletest/ field Exchange.RedirectURI

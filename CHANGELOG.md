@@ -26,6 +26,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `loopback.go`; no behavior change, the receiver stays put).
 - `SignInRecordPath(tokenPath)` exported: consumers stop re-deriving the
   frozen `<tokenPath>.state` sign-in record path by hand.
+- `LoadGrantFile(path)`: the context-free read of a stored grant, so
+  consumers without a context in hand (one-shot CLI checks) keep the
+  `ErrNoGrant` error contract of the file store unchanged.
+- `SaveGrantFile(path, token)`: the context-free write of a grant, so
+  consumers without a context in hand inherit the atomic 0600 write and the
+  nil-token refusal of the file store unchanged.
 
 ### Fixed
 
