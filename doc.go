@@ -15,7 +15,10 @@
 //     and CompleteSignIn (or CompleteSignInWithCode) exchanges the code and
 //     saves the grant. RunLoopbackSignIn adds the loopback redirect receiver:
 //     a one-shot server on 127.0.0.1 that prints the URL, waits for exactly
-//     one redirect, and cleans up in every exit path.
+//     one redirect, and cleans up in every exit path. RunPasteSignIn is its
+//     headless counterpart: it prints the URL, reads pasted redirect
+//     addresses, asks again on a stray paste, and reports ErrConsentRefused
+//     when the operator declined.
 //   - The grant. LoadGrant turns a stored token into a Grant whose
 //     TokenSource and HTTPClient refresh expired access tokens and persist
 //     every changed token back through the Store; a refresh answered with

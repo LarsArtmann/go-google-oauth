@@ -42,7 +42,7 @@ toolchain, not this module.
 | --------------------------- | --------------------------------------------------------------------------------------------- |
 | `doc.go`                    | the package doc: the flow's four parts and the deliberate non-goals                           |
 | `client.go`                 | `LoadClient`, `CallbackFor`, `IsLoopbackHost`, endpoint resolution                            |
-| `errors.go`                 | the fifteen package sentinels, `GrantRevoked` and `Cause`                                     |
+| `errors.go`                 | the seventeen package sentinels, `GrantRevoked` and `Cause`                                   |
 | `store.go`                  | the `Store` interface and `SignInRecord`                                                      |
 | `filestore.go`              | `FileStore` and the on-disk formats                                                           |
 | `fileerror.go`              | `FileError`: the read-vs-parse classification of file loads (`FileRead`, `FileParse`)         |
@@ -51,6 +51,7 @@ toolchain, not this module.
 | `grant.go`                  | `Grant`, the persisting token source, `LoadGrant`                                             |
 | `loopback.go`               | `RunLoopbackSignIn`, the one-shot loopback receiver                                           |
 | `courtesy.go`               | the courtesy pages the receiver answers the browser with (`courtesyKind`, renderer, template) |
+| `pasteflow.go`              | `RunPasteSignIn`, the paste sign-in (`ErrPaste`, `ErrConsentRefused`)                         |
 | `googletest/googletest.go`  | the fake Google server: lifecycle, credentials, failure modes, recording                      |
 | `googletest/tokenserver.go` | the token endpoint: PKCE-verified codes, grants, `ParseAuthURL`, `RedirectURL`                |
 | `*_test.go`                 | the tests of both packages                                                                    |
@@ -109,7 +110,9 @@ toolchain, not this module.
   `LoadClient` answers `ErrCredentialsLoad` or `ErrNoCredentials`,
   `ParseRedirect` answers `ErrRedirectNoCode` or `ErrRedirectNoState`,
   `RunLoopbackSignIn` answers `ErrLoopback` or the sentinel of the step that
-  failed, and a sign-in that cannot complete is `ErrNoSignIn` (absent or
+  failed, `RunPasteSignIn` answers `ErrPaste`, `ErrConsentRefused` or the
+  sentinel of the step that failed, and a sign-in that cannot complete is
+  `ErrNoSignIn` (absent or
   corrupt record; the cause tells which), `ErrStaleSignIn`, `ErrExchange`,
   `ErrNoRefreshToken` or `ErrStoreWrite`.
 - Two seams answer without a sentinel by design: a `Store` answers its own

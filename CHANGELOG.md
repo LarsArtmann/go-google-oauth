@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `RunPasteSignIn(ctx, store, opts, out, read)`: the paste sign-in beside
+  `RunLoopbackSignIn` — the headless counterpart that prints the
+  authorization URL, reads pasted redirect addresses through the caller's
+  read function, asks again on a stray paste, and leaves the sign-in record
+  in place on every exit that did not complete, so the operator can retry.
+- `ErrPaste`: the paste sign-in could not print, prompt, or wait — the cause
+  is the writer's error, or the context error when the wait ended.
+- `ErrConsentRefused`: the pasted redirect carries an OAuth error, the answer
+  to a consent the user refused; nothing was shared, and Google's error text
+  travels as the cause.
+
 - Release verification of v0.2.0 (2026-12-14): the annotated tag (commit
   `1fca796`) is served by the module proxy, a clean-directory
   `go get github.com/larsartmann/go-google-oauth@v0.2.0` builds a program that
