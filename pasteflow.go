@@ -233,13 +233,10 @@ func refusalCause(query url.Values) error {
 		code = "error" // the redirect carried an error parameter with no code
 	}
 
-	if description == "" {
-		return errors.New(
-			code,
-		) //nolint:err113 // Google's refusal text is data beside ErrConsentRefused; consumers classify by the sentinel, never by this text
+	text := code
+	if description != "" {
+		text = code + ": " + description
 	}
 
-	return errors.New(
-		code + ": " + description,
-	) //nolint:err113 // see above: the text is Google's answer, not a matchable error
+	return errors.New(text) //nolint:err113 // Google's refusal text is data beside the sentinel, not a matchable error
 }
