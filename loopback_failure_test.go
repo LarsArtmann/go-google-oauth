@@ -21,7 +21,7 @@ var loopbackScopes = []string{"https://www.googleapis.com/auth/gmail.modify"}
 
 // loopbackTestClient loads a client against the fake Google's fixture
 // credentials file, so the test can override its listen seam.
-func loopbackTestClient(t *testing.T) (Client, *googletest.TokenServer) {
+func loopbackTestClient(t *testing.T) Client {
 	t.Helper()
 
 	server := googletest.NewTokenServer(t)
@@ -33,13 +33,13 @@ func loopbackTestClient(t *testing.T) (Client, *googletest.TokenServer) {
 		t.Fatalf("LoadClient(%s) failed: %v", path, err)
 	}
 
-	return client, server
+	return client
 }
 
 func TestRunLoopbackSignInFailedBindIsErrLoopback(t *testing.T) {
 	t.Parallel()
 
-	client, _ := loopbackTestClient(t)
+	client := loopbackTestClient(t)
 
 	bindErr := errors.New("bind: the port is taken")
 
@@ -65,9 +65,11 @@ func TestRunLoopbackSignInFailedBindIsErrLoopback(t *testing.T) {
 func TestRunLoopbackSignInFailedRedirectServerIsErrLoopback(t *testing.T) {
 	t.Parallel()
 
-	client, _ := loopbackTestClient(t)
+	client := loopbackTestClient(t)
 
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	bindConfig := net.ListenConfig{}
+
+	listener, err := bindConfig.Listen(t.Context(), "tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatalf("bind the test listener: %v", err)
 	}
