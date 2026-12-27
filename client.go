@@ -2,6 +2,7 @@ package googleoauth
 
 import (
 	"bytes"
+	"context"
 	"encoding/json/v2"
 	"fmt"
 	"net"
@@ -44,6 +45,11 @@ type Client struct {
 	endpoint  oauth2.Endpoint
 	installed bool
 	redirects []string
+
+	// listenLoopback binds the loopback receiver's listener; nil binds the
+	// real one. The tests of this package override it to force a failed
+	// bind or a failing redirect server.
+	listenLoopback func(context.Context) (net.Listener, error)
 }
 
 // credentialsFile is the shape of Google's client_secret.json download.
@@ -100,11 +106,12 @@ func LoadClient(path string) (Client, error) {
 	}
 
 	return Client{
-		id:        entry.ClientID,
-		secret:    entry.ClientSecret,
-		endpoint:  endpointFor(entry),
-		installed: installed,
-		redirects: entry.RedirectURIs,
+		id:             entry.ClientID,
+		secret:         entry.ClientSecret,
+		endpoint:       endpointFor(entry),
+		installed:      installed,
+		redirects:      entry.RedirectURIs,
+		listenLoopback: nil,
 	}, nil
 }
 
