@@ -111,7 +111,7 @@ func bindLoopbackListener(ctx context.Context) (net.Listener, error) {
 
 	listener, err := listenConfig.Listen(ctx, "tcp", "127.0.0.1:0")
 	if err != nil {
-		return nil, fmt.Errorf("bind the loopback listener: %w", err)
+		return nil, fmt.Errorf("listen 127.0.0.1:0: %w", err)
 	}
 
 	return listener, nil
