@@ -105,14 +105,14 @@ func TestCause(t *testing.T) {
 			err:  deadEndError{cause}, sentinel: sentinel, want: deadEndError{cause},
 		},
 		{
-			name: "a nil element in the join is not a cause",
-			err:  nilElementJoin{elements: [3]error{sentinel, nil, nil}},
+			name:     "a nil element in the join is not a cause",
+			err:      nilElementJoin{elements: [3]error{sentinel, nil, nil}},
 			sentinel: sentinel,
 			want:     nilElementJoin{elements: [3]error{sentinel, nil, nil}},
 		},
 		{
-			name: "a nil element beside the cause is skipped",
-			err:  nilElementJoin{elements: [3]error{sentinel, nil, cause}},
+			name:     "a nil element beside the cause is skipped",
+			err:      nilElementJoin{elements: [3]error{sentinel, nil, cause}},
 			sentinel: sentinel,
 			want:     cause,
 		},
