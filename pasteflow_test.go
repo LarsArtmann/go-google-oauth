@@ -20,7 +20,7 @@ const (
 )
 
 // readNothing is a read seam that never has a line.
-var readNothing = func() string { return "" }
+var readNothing = func() (string, error) { return "", nil }
 
 // pasteRun is a started paste flow: the fake Google behind it, the store
 // with its paths, the flow's output, the channel its read seam takes lines
@@ -51,12 +51,12 @@ func startPaste(t *testing.T, ctx context.Context, redirectURIs ...string) *past
 		out: &loopbackOut{}, lines: make(chan string), errc: make(chan error, 1),
 	}
 
-	read := func() string {
+	read := func() (string, error) {
 		select {
 		case line := <-run.lines:
-			return line
+			return line, nil
 		case <-ctx.Done():
-			return ""
+			return "", nil
 		}
 	}
 
