@@ -165,7 +165,7 @@ func causeBeside(err, sentinel error) (error, bool) {
 	}
 
 	for _, element := range elements {
-		if !errors.Is(element, sentinel) {
+		if element != nil && !errors.Is(element, sentinel) {
 			return element, true
 		}
 	}
