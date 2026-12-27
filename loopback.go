@@ -54,7 +54,7 @@ func (c Client) RunLoopbackSignIn(ctx context.Context, store Store, opts SignInO
 		return errNilWriter
 	}
 
-	receiver, err := bindLoopbackReceiver(ctx)
+	receiver, err := c.bindLoopbackReceiver(ctx)
 	if err != nil {
 		return err
 	}
@@ -84,11 +84,15 @@ func (c Client) RunLoopbackSignIn(ctx context.Context, store Store, opts SignInO
 
 // bindLoopbackReceiver binds the loopback redirect listener of a sign-in: a
 // random free port on 127.0.0.1, bound through ctx so a cancelled context
-// aborts the bind.
-func bindLoopbackReceiver(ctx context.Context) (*loopbackReceiver, error) {
-	var listenConfig net.ListenConfig
+// aborts the bind. A client whose listen seam was never set binds the real
+// listener.
+func (c Client) bindLoopbackReceiver(ctx context.Context) (*loopbackReceiver, error) {
+	listen := c.listenLoopback
+	if listen == nil {
+		listen = bindLoopbackListener
+	}
 
-	listener, err := listenConfig.Listen(ctx, "tcp", "127.0.0.1:0")
+	listener, err := listen(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("%w: bind loopback redirect listener: %w", ErrLoopback, err)
 	}
@@ -98,6 +102,14 @@ func bindLoopbackReceiver(ctx context.Context) (*loopbackReceiver, error) {
 		code:     make(chan string, 1),
 		serveErr: make(chan error, 1),
 	}, nil
+}
+
+// bindLoopbackListener binds a random free port on 127.0.0.1 through ctx, so
+// a cancelled context aborts the bind.
+func bindLoopbackListener(ctx context.Context) (net.Listener, error) {
+	var listenConfig net.ListenConfig
+
+	return listenConfig.Listen(ctx, "tcp", "127.0.0.1:0")
 }
 
 // callbackURL is the loopback address the browser is sent back to: the bare
