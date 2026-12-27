@@ -19,10 +19,6 @@ nothing here is a commitment until it is scoped and a consumer demands it.
   at its own boundary (an audit row, a domain event, a health signal). A
   candidate for v0.3.0; add it when the first consumer needs more than polling
   `GrantRevoked` on the error.
-- **Context-free file helpers.** One consumer kept its own `LoadToken` and
-  `SaveToken` because the SDK's file API is a `Store` whose five methods all
-  take a context. Before v0.3.0 decide whether a context-free pair belongs
-  here or stays in the consumer.
 - **Exchange-code classification.** Classify an exchange failure by Google's
   code (`invalid_grant`, `redirect_uri_mismatch`, `invalid_client`) instead of
   one `ErrExchange`; add it only when a consumer asks.
@@ -37,6 +33,18 @@ nothing here is a commitment until it is scoped and a consumer demands it.
   UX decisions if the non-goal prose ever needs hardening into doctrine.
 
 ## Decided
+
+- **Context-free file helpers (2026-12-26).** Shipped in v0.3.0:
+  `LoadGrantFile`/`SaveGrantFile` delegate to a `FileStore` without a
+  context, classified by the typed `FileError`; the consumers dropped their
+  own `LoadToken`/`SaveToken` copies.
+- **Paste flow (2026-12-26).** `RunPasteSignIn` ships beside the loopback
+  flow on one `SignIn` shape: the reader seam is `func() (string, error)`, a
+  stray paste asks again, a refusal surfaces as `ErrConsentRefused`, and the
+  sign-in record survives every non-completing exit.
+- **Post-tag version.** The commits after `v0.2.0` shipped as **v0.3.0**
+  (2026-12-26): file helpers, `FileError`, paste flow, refused-client cause
+  threading. The open question is retired.
 
 - **Release scope (2026-12-14).** v0.2.0 ships the sentinel rework and the
   loopback UX polish alone; the revocation hook and the context-free file
@@ -68,9 +76,6 @@ answer by itself.
   terminal success line instead.
 - **Page language.** The courtesy pages are fixed `en`; decide whether `lang`
   negotiation is wanted or plain English is the doctrine.
-- **Post-tag version.** The commits after `v0.2.0` (courtesy split, golden
-  files, dedup pass, refused-client advice on the consumer) ship as v0.2.1
-  (fixes) or v0.3.0 (behaviour); decide before the next tag.
 - **Fake-server benchmark.** The `googletest` fake server stays unmeasured on
   purpose; decide whether a benchmark belongs there before a consumer asks for
   numbers.
