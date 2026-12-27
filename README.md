@@ -304,7 +304,8 @@ of the step that failed, `RunPasteSignIn` answers `ErrPaste`,
 `CompleteSignInWithCode` has a closed taxonomy:
 every failure is exactly one of `ErrNoSignIn`, `ErrStaleSignIn`,
 `ErrExchange`, `ErrNoRefreshToken` or `ErrStoreWrite`; a stale or forged
-state leaves the record in place.
+state leaves the record in place. This package's own test suite walks every
+flow and pins the one-sentinel count, so the contract cannot drift.
 
 A failed refresh is `ErrGrantRevoked` (sign in again), `ErrClientRejected`
 (fix the OAuth client) or neither: a transport error or any other answer is
