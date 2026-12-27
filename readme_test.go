@@ -9,6 +9,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"maps"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -53,9 +54,8 @@ func TestReadmeCodeBlocksCompileVerbatim(t *testing.T) {
 			t.Fatalf("read %s: %v", path, readErr)
 		}
 
-		for name, body := range exampleBodies(t, source) {
-			bodies[name] = body
-		}	}
+		maps.Copy(bodies, exampleBodies(t, source))
+	}
 
 	if len(bodies) != len(blocks) {
 		t.Fatalf("the example files declare %d Example functions but README.md holds %d Go blocks; "+
