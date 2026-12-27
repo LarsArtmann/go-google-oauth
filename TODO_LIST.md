@@ -8,11 +8,11 @@ and `docs/status/2026-12-14_02-49_loopback-ux-polish-and-gates-status.md`.
 
 ## Release
 
-| ID | Task                                                                                                                                                                                                                                                 | Status |
-| -- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| R2 | Consumer v0.2.0 bump for the remaining private consumers (pim-sync done 2026-12-14: bump, `Cause` adoption, refused-client advice class, output pin; record the behaviour changes in the other consumers' private CHANGELOGs and fix their adapters) | TODO   |
-| R3 | Version decision for the `[Unreleased]` work: v0.2.1 fix vs v0.3.0 feature (CHANGELOG.md; 07-41 report item 4; session 2026-12-14)                                                                                                                   | TODO   |
-| R4 | Cut the next release: CHANGELOG section, all gates green in a quiet machine window, annotated tag, owner push (AGENTS.md release checklist; session 2026-12-14)                                                                                      | TODO   |
+| ID | Task                                                                                                                                                                                                                                                                                                                                              | Status |
+| -- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| R2 | DONE 2026-12-27: both remaining consumers bumped (v0.2.0 `Cause`/`ErrClientRejected` adoption in the morning, then the 0.3.0 commit pin with the file helpers, `FileError` and `SignInRecordPath` adoptions); behaviour changes recorded in each consumer's private CHANGELOG; refused-client advice class + diagnostics row landed in InboxClean | DONE   |
+| R3 | DONE 2026-12-27: v0.3.0 features (CHANGELOG section `[0.3.0] - 2026-12-26`)                                                                                                                                                                                                                                                                       | DONE   |
+| R4 | DONE 2026-12-27: all gates green in a quiet window (race, vet, golangci, strict erraudit, coverage 94.1%, dprint, govulncheck, dedup 0 groups), annotated tag `v0.3.0` created locally — the owner pushes the tag                                                                                                                                 | DONE   |
 
 ## Quality gaps
 
