@@ -42,4 +42,5 @@ and conversations. One sentence per definition.
 6. Sources use `encoding/json/v2` only; files stay at most 300 lines and
    functions at most 30 lines where a split is natural.
 7. Every failure of a flow carries exactly one package sentinel, and an
-   operator-facing failure names its fix after the cause.
+   operator-facing failure names its fix after the cause; the one-sentinel
+   walk (`sentinel_contract_test.go`) pins the count over every flow.
