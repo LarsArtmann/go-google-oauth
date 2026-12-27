@@ -129,7 +129,11 @@ func TestEveryFlowFailureCarriesExactlyOneSentinel(t *testing.T) {
 
 			if tt.want == nil {
 				if len(matched) != 0 {
-					t.Fatalf("error %v carries %v, want no sentinel: the seam answers without one", err, sentinelNames(matched))
+					t.Fatalf(
+						"error %v carries %v, want no sentinel: the seam answers without one",
+						err,
+						sentinelNames(matched),
+					)
 				}
 
 				return

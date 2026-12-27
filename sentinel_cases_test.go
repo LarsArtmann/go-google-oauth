@@ -82,7 +82,11 @@ func beginSignInCases() []sentinelCase {
 				client := newSignClient(t, googletest.NewTokenServer(t))
 				store, _ := newStore(t)
 
-				_, err := client.BeginSignIn(t.Context(), store, googleoauth.SignInOptions{CallbackURL: "http://localhost:8080"})
+				_, err := client.BeginSignIn(
+					t.Context(),
+					store,
+					googleoauth.SignInOptions{CallbackURL: "http://localhost:8080"},
+				)
 
 				return err
 			},
@@ -194,7 +198,12 @@ func completeSignInCases() []sentinelCase {
 
 				_, bound := beginBoundSignin(t, "http://localhost")
 
-				return bound.client.CompleteSignInWithCode(t.Context(), bound.store, "never-bound-code", bound.signin.State)
+				return bound.client.CompleteSignInWithCode(
+					t.Context(),
+					bound.store,
+					"never-bound-code",
+					bound.signin.State,
+				)
 			},
 			want: googleoauth.ErrExchange,
 		},
