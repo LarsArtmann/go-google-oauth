@@ -27,9 +27,11 @@ func newStore(t *testing.T) (googleoauth.FileStore, string) {
 // seedFile writes content to path, for tests that stage a store by hand.
 func seedFile(t *testing.T, path, content string) {
 	t.Helper()
+
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		t.Fatalf("create directory %s: %v", filepath.Dir(path), err)
 	}
+
 	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 		t.Fatalf("write %s: %v", path, err)
 	}
@@ -39,6 +41,7 @@ func seedFile(t *testing.T, path, content string) {
 // of wantDirPerm.
 func assertPerms(t *testing.T, path string, wantFilePerm fs.FileMode, dir string, wantDirPerm fs.FileMode) {
 	t.Helper()
+
 	for _, tt := range []struct {
 		path string
 		want fs.FileMode
@@ -47,6 +50,7 @@ func assertPerms(t *testing.T, path string, wantFilePerm fs.FileMode, dir string
 		if err != nil {
 			t.Fatalf("stat %s: %v", tt.path, err)
 		}
+
 		if got := info.Mode().Perm(); got != tt.want {
 			t.Errorf("%s mode = %o, want %o", tt.path, got, tt.want)
 		}
@@ -58,6 +62,7 @@ func assertPerms(t *testing.T, path string, wantFilePerm fs.FileMode, dir string
 // (when not empty).
 func assertWrap(t *testing.T, err error, want, cause, absent error, text string) {
 	t.Helper()
+
 	if err == nil {
 		t.Fatalf("succeeded, want error wrapping %v", want)
 	}
@@ -291,9 +296,11 @@ func TestFileStoreClearSignInIdempotent(t *testing.T) {
 
 func TestSignInRecordPath(t *testing.T) {
 	t.Parallel()
+
 	if got, want := googleoauth.SignInRecordPath("tokens/google.json"), "tokens/google.json.state"; got != want {
 		t.Errorf("SignInRecordPath(\"tokens/google.json\") = %q, want %q", got, want)
 	}
+
 	if got, want := googleoauth.SignInRecordPath(""), ".state"; got != want {
 		t.Errorf("SignInRecordPath(\"\") = %q, want %q", got, want)
 	}

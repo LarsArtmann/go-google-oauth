@@ -94,6 +94,7 @@ func TestRunPasteSignInFullDance(t *testing.T) {
 	t.Parallel()
 
 	run := startPaste(t, t.Context(), "http://localhost")
+
 	redirect, issued := run.redirect(t)
 	run.lines <- redirect
 

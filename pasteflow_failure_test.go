@@ -26,6 +26,7 @@ func TestRunPasteSignInContextEndReturnsPromptly(t *testing.T) {
 
 	// A read that ignores the context, as a terminal's does: nothing is ever pasted.
 	unblock := make(chan struct{})
+
 	t.Cleanup(func() { close(unblock) })
 
 	read := func() (string, error) {

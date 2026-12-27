@@ -53,7 +53,13 @@ var errNilRead = errors.New("googleoauth: read is nil; pass a function that retu
 // completion of a matching redirect consumes it, so the operator can retry
 // or finish the sign-in in a later run. Nothing is printed on success; the
 // caller owns that line.
-func (c Client) RunPasteSignIn(ctx context.Context, store Store, opts SignInOptions, out io.Writer, read func() (string, error)) error {
+func (c Client) RunPasteSignIn(
+	ctx context.Context,
+	store Store,
+	opts SignInOptions,
+	out io.Writer,
+	read func() (string, error),
+) error {
 	if out == nil {
 		return errNilWriter
 	}
@@ -111,7 +117,12 @@ func redirectAddress(authURL string) string {
 // awaitPastedRedirect prompts until one pasted line finishes the sign-in
 // or ctx is done. The hint of a stray paste is best effort, like the
 // loopback receiver's courtesy page; a failed prompt ends the flow.
-func (c Client) awaitPastedRedirect(ctx context.Context, store Store, out io.Writer, read func() (string, error)) error {
+func (c Client) awaitPastedRedirect(
+	ctx context.Context,
+	store Store,
+	out io.Writer,
+	read func() (string, error),
+) error {
 	for {
 		if _, err := fmt.Fprint(out, pastePrompt); err != nil {
 			return fmt.Errorf("%w: print the paste prompt: %w", ErrPaste, err)
