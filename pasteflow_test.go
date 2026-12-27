@@ -138,8 +138,8 @@ func TestRunPasteSignInStrayPasteAsksAgain(t *testing.T) {
 	stray := []string{
 		"   ",
 		"not a redirect",
-		issued.RedirectURI + "/?state=" + issued.State,    // a redirect without a code
-		issued.RedirectURI + "/?code=some-code",           // a redirect without a state
+		issued.RedirectURI + "/?state=" + issued.State,   // a redirect without a code
+		issued.RedirectURI + "/?code=some-code",          // a redirect without a state
 		issued.RedirectURI + "/?code=a&state=b" + "\x00", // an address that cannot be parsed
 	}
 
