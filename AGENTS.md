@@ -114,7 +114,9 @@ toolchain, not this module.
   sentinel of the step that failed, and a sign-in that cannot complete is
   `ErrNoSignIn` (absent or
   corrupt record; the cause tells which), `ErrStaleSignIn`, `ErrExchange`,
-  `ErrNoRefreshToken` or `ErrStoreWrite`.
+  `ErrNoRefreshToken` or `ErrStoreWrite`. The one-sentinel walk
+  (`sentinel_contract_test.go`) pins the claim: it drives every flow into a
+  failure and counts the exported sentinels each error matches.
 - Two seams answer without a sentinel by design: a `Store` answers its own
   error (the flow wraps it), and a failed refresh that is neither
   `ErrGrantRevoked` nor `ErrClientRejected` is transient (a transport error,
