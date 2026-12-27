@@ -103,6 +103,10 @@ var errNilStore = errors.New("googleoauth: store is nil")
 // flow waiting for a redirect nobody can trigger.
 var errNilWriter = errors.New("googleoauth: output writer is nil; pass a writer such as os.Stdout")
 
+// errNilGrant reports a SaveGrant call with a nil token, which must not
+// replace a stored grant with a worthless file.
+var errNilGrant = errors.New("googleoauth: cannot save a nil grant")
+
 // errZeroClient answers the entry points that receive a zero Client: the
 // ErrNoCredentials a caller fixes in code, not in the Cloud Console.
 var errZeroClient = fmt.Errorf("%w: the Client is zero; load one with LoadClient", ErrNoCredentials)

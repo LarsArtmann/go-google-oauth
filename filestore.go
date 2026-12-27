@@ -33,10 +33,6 @@ func SignInRecordPath(tokenPath string) string {
 // record.
 const freshSignInHint = "a fresh sign-in writes a new one"
 
-// errNilGrant reports a SaveGrant call with a nil token, which must not
-// replace a stored grant with a worthless file.
-var errNilGrant = errors.New("googleoauth: cannot save a nil grant")
-
 // FileStore is the on-disk Store: it keeps the grant at the token path and
 // the sign-in record beside it at "<tokenPath>.state". Every file is written
 // atomically with permission 0600 into a directory created with permission
