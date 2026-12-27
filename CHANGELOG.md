@@ -12,8 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `RunPasteSignIn(ctx, store, opts, out, read)`: the paste sign-in beside
   `RunLoopbackSignIn` — the headless counterpart that prints the
   authorization URL, reads pasted redirect addresses through the caller's
-  read function, asks again on a stray paste, and leaves the sign-in record
-  in place on every exit that did not complete, so the operator can retry.
+  read function (`func() (string, error)`: an error from it, a closed stdin
+  among them, ends the flow with `ErrPaste` beside that error), asks again
+  on a stray paste, and leaves the sign-in record in place on every exit
+  that did not complete, so the operator can retry.
 - `ErrPaste`: the paste sign-in could not print, prompt, or wait — the cause
   is the writer's error, or the context error when the wait ended.
 - `ErrConsentRefused`: the pasted redirect carries an OAuth error, the answer

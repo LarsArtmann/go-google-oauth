@@ -2,6 +2,7 @@ package googleoauth_test
 
 import (
 	"context"
+	"errors"
 	"io"
 	"testing"
 	"time"
@@ -27,10 +28,10 @@ func TestRunPasteSignInContextEndReturnsPromptly(t *testing.T) {
 	unblock := make(chan struct{})
 	t.Cleanup(func() { close(unblock) })
 
-	read := func() string {
+	read := func() (string, error) {
 		<-unblock
 
-		return ""
+		return "", nil
 	}
 
 	errc := make(chan error, 1)
@@ -63,6 +64,22 @@ func TestRunPasteSignInPrintFailureKeepsRecord(t *testing.T) {
 	assertMissing(t, tokenPath+".state", false)
 }
 
+func TestRunPasteSignInReadFailureEndsFlow(t *testing.T) {
+	t.Parallel()
+
+	client := newSignClient(t, googletest.NewTokenServer(t), "http://localhost")
+	store, tokenPath := newStore(t)
+	out := &loopbackOut{}
+
+	readErr := errors.New("the terminal went away")
+	read := func() (string, error) { return "", readErr }
+
+	err := client.RunPasteSignIn(t.Context(), store, signOpts(""), out, read)
+
+	assertError(t, err, googleoauth.ErrPaste, readErr, "read the pasted redirect")
+	assertMissing(t, tokenPath+".state", false) // the record stays for a later run
+}
+
 func TestRunPasteSignInCallerMistakesAreErrors(t *testing.T) {
 	t.Parallel()
 
@@ -74,7 +91,7 @@ func TestRunPasteSignInCallerMistakesAreErrors(t *testing.T) {
 		nilStore   bool
 		opts       googleoauth.SignInOptions
 		out        io.Writer
-		read       func() string
+		read       func() (string, error)
 		wantErr    error
 		wantText   string
 	}{
