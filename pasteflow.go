@@ -40,18 +40,20 @@ var errNilRead = errors.New("googleoauth: read is nil; pass a function that retu
 // Google's error text beside it. Every other outcome flows out as it is:
 // BeginSignIn's own failure, then the sentinel of the completion step that
 // failed (ErrNoSignIn, ErrStaleSignIn, ErrExchange, ErrNoRefreshToken,
-// ErrStoreWrite). A failed print is ErrPaste, and so is a ctx that ends
-// while the flow waits, the context error beside it (errors.Is still sees
-// context.Canceled or context.DeadlineExceeded). A cancelled ctx abandons a
-// read that is still blocking: its goroutine ends with the process, which
-// matches the CLI lifetime the flow is written for.
+// ErrStoreWrite). A failed print or prompt is ErrPaste, and so is a read
+// that reports an error (a closed stdin among them) and a ctx that ends
+// while the flow waits, the cause beside it (errors.Is still sees
+// context.Canceled or context.DeadlineExceeded, and the read's own error).
+// A cancelled ctx abandons a read that is still blocking: its goroutine
+// ends with the process, which matches the CLI lifetime the flow is
+// written for.
 //
 // Unlike the loopback flow, no exit clears the sign-in record: a stray
 // paste, a refused consent and an ended ctx all leave it, and only the
 // completion of a matching redirect consumes it, so the operator can retry
 // or finish the sign-in in a later run. Nothing is printed on success; the
 // caller owns that line.
-func (c Client) RunPasteSignIn(ctx context.Context, store Store, opts SignInOptions, out io.Writer, read func() string) error {
+func (c Client) RunPasteSignIn(ctx context.Context, store Store, opts SignInOptions, out io.Writer, read func() (string, error)) error {
 	if out == nil {
 		return errNilWriter
 	}
@@ -109,7 +111,7 @@ func redirectAddress(authURL string) string {
 // awaitPastedRedirect prompts until one pasted line finishes the sign-in
 // or ctx is done. The hint of a stray paste is best effort, like the
 // loopback receiver's courtesy page; a failed prompt ends the flow.
-func (c Client) awaitPastedRedirect(ctx context.Context, store Store, out io.Writer, read func() string) error {
+func (c Client) awaitPastedRedirect(ctx context.Context, store Store, out io.Writer, read func() (string, error)) error {
 	for {
 		if _, err := fmt.Fprint(out, pastePrompt); err != nil {
 			return fmt.Errorf("%w: print the paste prompt: %w", ErrPaste, err)
@@ -132,27 +134,39 @@ func (c Client) awaitPastedRedirect(ctx context.Context, store Store, out io.Wri
 }
 
 // readPastedLine hands the caller read's next line, or the flow's error once
-// ctx ends (ErrPaste beside the context error). The read runs on its own
-// goroutine because a read waiting on a terminal ignores the context: a
+// ctx ends or read reports one (ErrPaste beside it). The read runs on its
+// own goroutine because a read waiting on a terminal ignores the context: a
 // cancelled flow returns at once, and the goroutine it abandons ends with
 // the process. Should the abandoned read still answer, the buffered channel
 // takes it without parking the goroutine.
-func readPastedLine(ctx context.Context, read func() string) (string, error) {
-	lines := make(chan string, 1)
+func readPastedLine(ctx context.Context, read func() (string, error)) (string, error) {
+	lines := make(chan result, 1)
 
 	go func() {
+		line, err := read()
+
 		select {
-		case lines <- read():
+		case lines <- result{line: line, err: err}:
 		case <-ctx.Done():
 		}
 	}()
 
 	select {
-	case line := <-lines:
-		return line, nil
+	case res := <-lines:
+		if res.err != nil {
+			return "", fmt.Errorf("%w: read the pasted redirect: %w", ErrPaste, res.err)
+		}
+
+		return res.line, nil
 	case <-ctx.Done():
 		return "", fmt.Errorf("%w: wait for the pasted redirect: %w", ErrPaste, ctx.Err())
 	}
+}
+
+// result is one answer of the caller's read seam.
+type result struct {
+	line string
+	err  error
 }
 
 // completePasted finishes the sign-in with one pasted line. askAgain
