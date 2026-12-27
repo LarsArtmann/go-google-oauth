@@ -1,11 +1,12 @@
 package googleoauth_test
 
-// These examples are the three README usage blocks, compiled verbatim: the
+// These examples are the README usage blocks, compiled verbatim: the
 // function bodies are exactly the fenced Go blocks of README.md, and
-// readme_test.go keeps the two in lockstep. They carry no Output comment, so
-// they are compiled and vetted but never run.
+// readme_test.go keeps the two in lockstep across the example files. They
+// carry no Output comment, so they are compiled and vetted but never run.
 
 import (
+	"bufio"
 	"context"
 	"errors"
 	"fmt"
@@ -79,6 +80,31 @@ func ExampleClient_CompleteSignIn_paste() {
 	err = client.CompleteSignIn(context.Background(), store, pastedRedirect)
 	if err != nil {
 		log.Fatalf("complete sign-in: %v", err)
+	}
+}
+
+// ExampleClient_RunPasteSignIn is the whole paste flow in one call: it mints
+// the sign-in, prints the authorization URL, and reads the pasted redirect
+// back through the function the caller hands it.
+//
+//nolint:testableexamples // compile-only mirror of a README block; it needs a real Google consent
+func ExampleClient_RunPasteSignIn() {
+	client, err := googleoauth.LoadClient(os.Getenv("GOOGLE_CREDENTIALS"))
+	if err != nil {
+		log.Fatalf("load credentials: %v", err)
+	}
+
+	store := googleoauth.NewFileStore(filepath.Join(os.Getenv("HOME"), ".config", "mycli", "google-token.json"))
+
+	readLine := func() (string, error) {
+		return bufio.NewReader(os.Stdin).ReadString('\n')
+	}
+
+	err = client.RunPasteSignIn(context.Background(), store, googleoauth.SignInOptions{
+		Scopes: []string{"https://www.googleapis.com/auth/gmail.modify"},
+	}, os.Stdout, readLine)
+	if err != nil {
+		log.Fatalf("sign-in: %v", err)
 	}
 }
 
