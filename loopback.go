@@ -109,11 +109,12 @@ func (c Client) bindLoopbackReceiver(ctx context.Context) (*loopbackReceiver, er
 func bindLoopbackListener(ctx context.Context) (net.Listener, error) {
 	var listenConfig net.ListenConfig
 
-	return listenConfig.Listen(
-		ctx,
-		"tcp",
-		"127.0.0.1:0",
-	) //nolint:wrapcheck // bindLoopbackReceiver names the failure with the sentinel and the bind step
+	listener, err := listenConfig.Listen(ctx, "tcp", "127.0.0.1:0")
+	if err != nil {
+		return nil, fmt.Errorf("bind the loopback listener: %w", err)
+	}
+
+	return listener, nil
 }
 
 // callbackURL is the loopback address the browser is sent back to: the bare
