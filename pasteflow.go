@@ -234,8 +234,8 @@ func refusalCause(query url.Values) error {
 	}
 
 	if description == "" {
-		return errors.New(code)
+		return fmt.Errorf("%s", code)
 	}
 
-	return errors.New(code + ": " + description)
+	return fmt.Errorf("%s: %s", code, description)
 }
