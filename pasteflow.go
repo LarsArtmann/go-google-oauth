@@ -234,8 +234,8 @@ func refusalCause(query url.Values) error {
 	}
 
 	if description == "" {
-		return fmt.Errorf("%s", code)
+		return errors.New(code) //nolint:err113 // Google's refusal text is data beside ErrConsentRefused; consumers classify by the sentinel, never by this text
 	}
 
-	return fmt.Errorf("%s: %s", code, description)
+	return errors.New(code + ": " + description) //nolint:err113 // see above: the text is Google's answer, not a matchable error
 }
