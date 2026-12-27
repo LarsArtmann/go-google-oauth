@@ -45,7 +45,7 @@ func TestLoadGrantFileMissing(t *testing.T) {
 
 	_, err := googleoauth.LoadGrantFile(filepath.Join(t.TempDir(), "absent.json"))
 
-	assertWrap(t, err, googleoauth.ErrNoGrant, fs.ErrNotExist, nil, "")
+	assertWrap(t, err, googleoauth.ErrNoGrant, fs.ErrNotExist, nil)
 }
 
 func TestLoadGrantFileCorrupt(t *testing.T) {
@@ -56,7 +56,7 @@ func TestLoadGrantFileCorrupt(t *testing.T) {
 
 	_, err := googleoauth.LoadGrantFile(path)
 
-	assertWrap(t, err, googleoauth.ErrNoGrant, nil, fs.ErrNotExist, "")
+	assertWrap(t, err, googleoauth.ErrNoGrant, nil, fs.ErrNotExist)
 }
 
 func TestSaveGrantFileNilToken(t *testing.T) {
