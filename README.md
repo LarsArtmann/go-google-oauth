@@ -89,6 +89,30 @@ if err != nil {
 }
 ```
 
+`RunPasteSignIn` is the same flow in one call: it mints the sign-in, prints
+the authorization URL, and reads the pasted redirect back through the
+function you hand it, asking again on a stray paste.
+
+```go
+client, err := googleoauth.LoadClient(os.Getenv("GOOGLE_CREDENTIALS"))
+if err != nil {
+	log.Fatalf("load credentials: %v", err)
+}
+
+store := googleoauth.NewFileStore(filepath.Join(os.Getenv("HOME"), ".config", "mycli", "google-token.json"))
+
+readLine := func() (string, error) {
+	return bufio.NewReader(os.Stdin).ReadString('\n')
+}
+
+err = client.RunPasteSignIn(context.Background(), store, googleoauth.SignInOptions{
+	Scopes: []string{"https://www.googleapis.com/auth/gmail.modify"},
+}, os.Stdout, readLine)
+if err != nil {
+	log.Fatalf("sign-in: %v", err)
+}
+```
+
 ### Work with the grant
 
 `LoadGrant` turns the stored token into a client that refreshes and
@@ -149,6 +173,27 @@ set in the context, not in `base`.
 `LoadGrantFile` and `SaveGrantFile` are the context-free seam for one-shot
 readers: they delegate to a `FileStore` at the given path, so a CLI check
 needs no context.
+
+```go
+token, err := googleoauth.LoadGrantFile(filepath.Join(os.Getenv("HOME"), ".config", "mycli", "google-token.json"))
+if err != nil {
+	log.Fatalf("load grant file: %v", err)
+}
+
+fmt.Println("the grant expires at", token.Expiry)
+```
+
+```go
+token := &oauth2.Token{
+	AccessToken:  "the access token Google answered",
+	RefreshToken: "the refresh token Google answered",
+	Expiry:       time.Now().Add(time.Hour),
+}
+
+if err := googleoauth.SaveGrantFile(filepath.Join(os.Getenv("HOME"), ".config", "mycli", "google-token.json"), token); err != nil {
+	log.Fatalf("save grant file: %v", err)
+}
+```
 
 ### Run the whole flow without Google
 
@@ -270,11 +315,31 @@ fmt.Println("signed in; the expired access token was refreshed to", token.Access
 
 ## Error contract
 
-Failures are fifteen stdlib sentinels, classified with `errors.Is`, never by
+Failures are seventeen stdlib sentinels, classified with `errors.Is`, never by
 message text. A sentinel and its cause travel together, so `errors.As`
 reaches the cause (`*oauth2.RetrieveError`, `fs.ErrNotExist`, the store's own error),
 and `Cause(err, sentinel)` hands that cause to a caller that re-wraps it into
 its own error.
+
+```go
+client, err := googleoauth.LoadClient(os.Getenv("GOOGLE_CREDENTIALS"))
+if err != nil {
+	log.Fatalf("load credentials: %v", err)
+}
+
+store := googleoauth.NewFileStore(filepath.Join(os.Getenv("HOME"), ".config", "mycli", "google-token.json"))
+
+grant, err := client.LoadGrant(context.Background(), store)
+if err != nil {
+	log.Fatalf("load grant: %v", err)
+}
+
+_, err = grant.TokenSource().Token()
+if errors.Is(err, googleoauth.ErrClientRejected) {
+	// The cause beside the sentinel is Google's own answer.
+	log.Fatalf("Google rejected the client: %v", googleoauth.Cause(err, googleoauth.ErrClientRejected))
+}
+```
 
 | Sentinel             | Reports                                                                                         |
 | -------------------- | ----------------------------------------------------------------------------------------------- |

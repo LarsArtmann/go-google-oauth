@@ -1,9 +1,9 @@
 package googleoauth_test
 
 // The README gate keeps the documented code honest: every fenced Go block of
-// README.md must be, verbatim, the body of one Example function, so the
-// documentation is compiled by the Go toolchain and cannot drift from code
-// that type checks.
+// README.md must be, verbatim, the body of one Example function across the
+// package's example files, so the documentation is compiled by the Go
+// toolchain and cannot drift from code that type checks.
 
 import (
 	"go/ast"
@@ -17,8 +17,9 @@ import (
 )
 
 // TestReadmeCodeBlocksCompileVerbatim asserts that every fenced Go block of
-// README.md appears verbatim as a function body in example_test.go, and that
-// no Example function exists without its README block.
+// README.md appears verbatim as an Example function body in the package's
+// example files, and that no Example function exists without its README
+// block.
 func TestReadmeCodeBlocksCompileVerbatim(t *testing.T) {
 	t.Parallel()
 
@@ -39,15 +40,26 @@ func TestReadmeCodeBlocksCompileVerbatim(t *testing.T) {
 		t.Fatal("README.md holds no fenced Go block; the usage section is missing")
 	}
 
-	source, err := os.ReadFile(filepath.Join(root, "example_test.go"))
+	sources, err := filepath.Glob(filepath.Join(root, "*_test.go"))
 	if err != nil {
-		t.Fatalf("read example_test.go: %v", err)
+		t.Fatalf("glob the example files: %v", err)
 	}
 
-	bodies := exampleBodies(t, source)
+	bodies := map[string]string{}
+
+	for _, path := range sources {
+		source, readErr := os.ReadFile(path)
+		if readErr != nil {
+			t.Fatalf("read %s: %v", path, readErr)
+		}
+
+		for name, body := range exampleBodies(t, source) {
+			bodies[name] = body
+		}
+	}
 
 	if len(bodies) != len(blocks) {
-		t.Fatalf("example_test.go declares %d Example functions but README.md holds %d Go blocks; "+
+		t.Fatalf("the example files declare %d Example functions but README.md holds %d Go blocks; "+
 			"keep the two in lockstep", len(bodies), len(blocks))
 	}
 
@@ -109,16 +121,16 @@ func fencedGoBlocks(markdown string) []string {
 	return blocks
 }
 
-// exampleBodies maps every Example function of example_test.go to its body
+// exampleBodies maps every Example function of one example file to its body
 // text, dedented by the one tab gofmt applies inside a function.
 func exampleBodies(t *testing.T, source []byte) map[string]string {
 	t.Helper()
 
 	fset := token.NewFileSet()
 
-	file, err := parser.ParseFile(fset, "example_test.go", source, parser.SkipObjectResolution)
+	file, err := parser.ParseFile(fset, "example.go", source, parser.SkipObjectResolution)
 	if err != nil {
-		t.Fatalf("parse example_test.go: %v", err)
+		t.Fatalf("parse the example file: %v", err)
 	}
 
 	bodies := make(map[string]string)
