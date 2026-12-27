@@ -148,7 +148,11 @@ func sentinelCases() []sentinelCase {
 				client := newSignClient(t, googletest.NewTokenServer(t))
 				store, _ := newStore(t)
 
-				_, err := client.BeginSignIn(t.Context(), store, googleoauth.SignInOptions{CallbackURL: "http://localhost:8080"})
+				_, err := client.BeginSignIn(
+					t.Context(),
+					store,
+					googleoauth.SignInOptions{CallbackURL: "http://localhost:8080"},
+				)
 
 				return err
 			},
@@ -169,7 +173,7 @@ func sentinelCases() []sentinelCase {
 		{
 			name: "BeginSignIn record write refused",
 			run: func(t *testing.T) error {
-				client := newSignClient(t, googletest.NewTokenServer(t))
+				client := newSignClient(t, googletest.NewTokenServer(t), "http://localhost")
 
 				_, err := client.BeginSignIn(t.Context(), failingSignInStore{}, signOpts(""))
 
@@ -232,7 +236,12 @@ func sentinelCases() []sentinelCase {
 			run: func(t *testing.T) error {
 				_, bound := beginBoundSignin(t, "http://localhost")
 
-				return bound.client.CompleteSignInWithCode(t.Context(), bound.store, "never-bound-code", bound.signin.State)
+				return bound.client.CompleteSignInWithCode(
+					t.Context(),
+					bound.store,
+					"never-bound-code",
+					bound.signin.State,
+				)
 			},
 			want: googleoauth.ErrExchange,
 		},
@@ -453,7 +462,11 @@ func TestEveryFlowFailureCarriesExactlyOneSentinel(t *testing.T) {
 
 			if tt.want == nil {
 				if len(matched) != 0 {
-					t.Fatalf("error %v carries %v, want no sentinel: the seam answers without one", err, sentinelNames(matched))
+					t.Fatalf(
+						"error %v carries %v, want no sentinel: the seam answers without one",
+						err,
+						sentinelNames(matched),
+					)
 				}
 
 				return
