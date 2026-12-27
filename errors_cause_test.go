@@ -42,6 +42,13 @@ func (d deadEndError) Error() string { return "dead end: " + d.err.Error() }
 
 func (d deadEndError) Unwrap() error { return nil }
 
+// nilElementJoin is a join that carries a nil element, the shape a
+// hand-rolled error type can answer.
+type nilElementJoin struct{ elements []error }
+
+func (e nilElementJoin) Error() string   { return "nil element join" }
+func (e nilElementJoin) Unwrap() []error { return e.elements }
+
 func TestCause(t *testing.T) {
 	t.Parallel()
 
@@ -95,6 +102,18 @@ func TestCause(t *testing.T) {
 		{
 			name: "a wrap whose unwrap is empty is its own answer",
 			err:  deadEndError{cause}, sentinel: sentinel, want: deadEndError{cause},
+		},
+		{
+			name: "a nil element in the join is not a cause",
+			err:  nilElementJoin{elements: []error{sentinel, nil}},
+			sentinel: sentinel,
+			want:     nilElementJoin{elements: []error{sentinel, nil}},
+		},
+		{
+			name: "a nil element beside the cause is skipped",
+			err:  nilElementJoin{elements: []error{sentinel, nil, cause}},
+			sentinel: sentinel,
+			want:     cause,
 		},
 	}
 
