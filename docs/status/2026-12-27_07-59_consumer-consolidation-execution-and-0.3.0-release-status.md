@@ -172,3 +172,44 @@ hygiene, then SDK, then consumers, then hygiene)
 1. **Tag push**: shall I consider `v0.3.0` approved so the next session pushes it and flips the three consumers from the commit pin to the tag, or do you want to review the diff first? (I cannot decide the release push; the checklist reserves it for you.)
 2. **Paste record lifecycle**: pim-sync deliberately cleared the sign-in record on every paste exit; the SDK now keeps it until completion, and I adopted the SDK ruling. Ratify keep-until-completion as the house behaviour, or should the SDK clear on refusal/cancel like pim-sync did?
 3. **Success line**: should the SDK own the "Token saved to <path>" line on both flows (then all three consumers drop theirs), or does the caller own terminal output (status quo)? This is the ROADMAP open question the plan deferred to you.
+
+## Addendum: second session (2026-12-27, ~10:30 CET) — the backlog executed
+
+Executed from this report's own list; each item carries its proof.
+
+1. **Tag-claim honesty closed.** The full SDK gate battery re-ran on HEAD
+   (two docs commits past the tag): race green, vet, golangci, strict
+   erraudit, coverage **94.2%**, dprint, govulncheck (none), dedup 0
+   groups. The tag's content differs from HEAD only by docs.
+2. **The report's c) list was WRONG about pim-sync F4** — both tests
+   (`TestRefreshRefusedClientClassifiesAsClientRejected`,
+   `TestRunAuthFlowWithoutRefreshTokenStoresNothing`) already existed in
+   `internal/gcontacts/googletest_modes_test.go`. The doctor check needed
+   no change either. This entry corrects the report.
+3. **Refused-client reach completed in InboxClean end to end** (the report's
+   b) item): new health word `auth_rejected` (gmail root gained
+   `AuthClientRejected`; `gmailAccountStatus` returns it before the
+   reconnect dance — reconnecting cannot heal a refusal), sync badge red +
+   labelled "auth rejected", manual sync blocked, backup card names the
+   Console fix, the manual-sync toast carries the Console advice, and
+   `syncCycleExitError` carves refused clients out of run failures beside
+   revoked grants (same owner-action reasoning, same zero-progress escape).
+   Four new/extended tests; gmail + web + cmd suites green, lint exit 0.
+4. **Fresh-checkout breakage verified and fixed**: `go.sum` was ignored on
+   a false rationale (go.mod has zero `replace` directives); a
+   `git archive` checkout reproduced "missing go.sum entry" build failures;
+   go.sum is tracked now, go.work stays ignored.
+5. **The "pre-existing" cmd test failure is fixed, not just documented**:
+   root cause was the fixture (CBOR bytes under `eventtest.NewEvent`'s
+   default JSON stamp — `DecodePayloadAuto` honors the stamp); the fixture
+   now stamps `WithEncoding(codec.EncodingCBOR)`. Production events
+   auto-stamp and were never affected. InboxClean's FULL suite is now
+   completely green — no known failing test remains.
+6. **SDK ROADMAP decisions recorded**: context-free file helpers (shipped),
+   paste flow (shipped, reader seam + record ruling), post-tag version
+   (v0.3.0) all moved to "Decided".
+7. **pim-sync review doc truth-fixed**: its "not verified" note now records
+   the vendorHash repair as done; lint re-ran green after the patch.
+8. **LSP restarted**: the four stale SDK diagnostics were cache; the live
+   LSP view shows only wsl-style noise the golangci gate (authoritative)
+   does not.
