@@ -55,8 +55,7 @@ func TestReadmeCodeBlocksCompileVerbatim(t *testing.T) {
 
 		for name, body := range exampleBodies(t, source) {
 			bodies[name] = body
-		}
-	}
+		}	}
 
 	if len(bodies) != len(blocks) {
 		t.Fatalf("the example files declare %d Example functions but README.md holds %d Go blocks; "+

@@ -38,7 +38,9 @@ func ExampleSaveGrantFile() {
 		Expiry:       time.Now().Add(time.Hour),
 	}
 
-	if err := googleoauth.SaveGrantFile(filepath.Join(os.Getenv("HOME"), ".config", "mycli", "google-token.json"), token); err != nil {
+	tokenPath := filepath.Join(os.Getenv("HOME"), ".config", "mycli", "google-token.json")
+
+	if err := googleoauth.SaveGrantFile(tokenPath, token); err != nil {
 		log.Fatalf("save grant file: %v", err)
 	}
 }
