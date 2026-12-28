@@ -2,7 +2,7 @@
 
 Live status reports of `go-google-oauth`, newest first. Historical snapshots:
 annotated non-destructively (docs-health ANNOTATE), never rewritten. Exactly
-one row claims **Latest snapshot** at any time.
+one row is marked as the newest snapshot at any time.
 
 | Report                                                                                                                                                                   | Scope (one line)                                                                                                    | Status                                   |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
