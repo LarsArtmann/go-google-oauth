@@ -158,6 +158,16 @@ toolchain, not this module.
 - Every behaviour change is listed in each consumer's private CHANGELOG.
 - Tags are immutable.
 
+## Go notes
+
+- The typed-nil trap bites helper extractions: a concrete nil check like
+  `if g.source == nil` does not survive being lifted into a helper that
+  takes an interface — a typed nil pointer passed as an interface compares
+  non-nil. When a helper receives an interface to nil-check it, keep the
+  check on the concrete field, or pass the zero value the helper expects
+  (the `hookedSource` extraction in grant.go works because the nil case
+  never reaches it as an interface).
+
 ## Release checklist
 
 1. All gates green in a quiet machine window, with the machine load noted:
