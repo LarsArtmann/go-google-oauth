@@ -95,3 +95,15 @@ jobs:
           cache: true
       - name: Documentation corpus gates (docs-gates)
         run: go run github.com/Artmann-Technologies/docs-gates/cmd/docs-gates@v0.6.0 run .
+
+  dedup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Zero-new-clone check against the committed baseline
+        run: go run github.com/LarsArtmann/art-dupl/cmd/art-dupl@v0.7.2 check .
