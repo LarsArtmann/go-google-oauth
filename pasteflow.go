@@ -151,15 +151,12 @@ func (c Client) awaitPastedRedirect(
 // the process. Should the abandoned read still answer, the buffered channel
 // takes it without parking the goroutine.
 func readPastedLine(ctx context.Context, read func() (string, error)) (string, error) {
-	lines := make(chan result, 1)
+	lines := make(chan result)
 
 	go func() {
 		line, err := read()
 
-		select {
-		case lines <- result{line: line, err: err}:
-		case <-ctx.Done():
-		}
+		lines <- result{line: line, err: err}
 	}()
 
 	select {
