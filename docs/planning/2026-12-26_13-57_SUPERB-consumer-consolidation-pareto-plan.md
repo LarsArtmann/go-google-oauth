@@ -2,10 +2,11 @@
 
 > **Executed.** The SDK-side extractions shipped in v0.3.0 (the paste sign-in,
 > `FileError`, `SignInRecordPath`, `LoadGrantFile`, `SaveGrantFile`) and the
-> consumer work is recorded in the two status reports of the execution:
-> `docs/status/2026-12-27_07-59_consumer-consolidation-execution-and-0.3.0-release-status.md`
+> consumer work is recorded in the two status reports of the execution, both
+> archived 2026-12-28 with every item verdict-carrying:
+> `docs/status/archived/2026-12-27_07-59_consumer-consolidation-execution-and-0.3.0-release-status.md`
 > and
-> `docs/status/2026-12-27_13-01_backlog-execution-refused-client-reach-and-tag-honesty-status.md`.
+> `docs/status/archived/2026-12-27_13-01_backlog-execution-refused-client-reach-and-tag-honesty-status.md`.
 > This plan is the intent of record; the reports are the outcome of record.
 
 Born 2026-12-26 13:57 CET from a three-consumer audit. Evidence-first: every

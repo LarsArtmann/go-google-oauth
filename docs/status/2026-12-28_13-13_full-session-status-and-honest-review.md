@@ -228,3 +228,19 @@ ROADMAP fuel (R, brainstorm — not commitments).
    refusal sentinel wrapped under the dynamic text and re-pin the message
    (the message would grow a prefix)? I can execute either; the call is
    yours because it shapes the public error text.
+
+---
+
+## Addendum (2026-12-28, later the same day): the mandate re-armed
+
+The batch after this report was written: the v0.3.0 GitHub release is
+published and Latest (the full release ritual verified: tag on remote,
+proxy serves, clean-dir `go get @v0.3.0` + `go mod verify` pass, pkg.go.dev
+renders — the tag's rendered README still carries the stale "fifteen"
+count, fixed post-tag); Q30–Q37 executed (CI dedup job; the CI coverage
+floor was already wired, the row's premise was stale; the synctest
+abandoned-read test, mutation-verified; the fileerror split 196+112; the
+plan banner; ROADMAP non-goals + two demand-gated Ideas rows; the status
+index) — and both 2026-12-27 reports were annotated item by item (100
+verdicts) and archived under `archived/` with manifest rows; this report's
+links above still name their pre-archive paths.
