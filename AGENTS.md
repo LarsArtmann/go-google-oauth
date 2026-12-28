@@ -29,7 +29,15 @@ erraudit lint ./... --max --disable stdlib_constructor --disable generic_return 
 go test -count=1 ./... -coverprofile=coverage.out -covermode=atomic && go tool cover -func=coverage.out | tail -1  # coverage; floor 90%
 dprint check .  # markdown format gate (fmt to fix)
 govulncheck ./...
+art-dupl --sort total-tokens -t 1 --suggest-generics .  # dedup audit; 2026-12-28 over 48 files: 156 groups, 0 actionable (142 non-actionable boilerplate, 14 filtered single-statement test idioms); art-dupl check . must stay 0 new groups against the committed baseline
 ```
+
+The dedup audit's filtered and non-actionable groups were inspected once
+(2026-12-28): the filter hides the test-file idioms (`t.Parallel()`,
+`t.Helper()`, one-line error guards, lock pairs) and the example/test
+preambles — the Example preambles are pinned verbatim by the readme gate, so
+extracting them would break the gate; no harmful clone hides behind the
+filter.
 
 `govulncheck` needs Go 1.27.5 or newer: on 1.27.4 it reports five standard
 library findings (GO-2026-7052 among them) that 1.27.5 fixes. CI installs the
@@ -124,6 +132,12 @@ toolchain, not this module.
 - `ErrGrantRevoked` is produced only for `invalid_grant` from an
   `*oauth2.RetrieveError`; `ErrClientRejected` only for `invalid_client` and
   `unauthorized_client` from one. Network errors and `slow_down` are neither.
+  The `unauthorized_client` half is spec-verified (2026-12-28, RFC 6749
+  §5.2): at the token endpoint it is the answer for an authenticated client
+  not authorized to use the grant type — a refresh is such a grant — so it
+  is owner-action in the Console, not a re-consent; whether real Google
+  ever emits it on a refresh was not asked (no live client available), and
+  an unmapped code would be inert, so the mapping is kept.
 - An operator-facing failure names its fix after the cause, held in a named
   constant beside the wrap site (`revokedHint`, `freshSignInHint`).
   Consumers classify by sentinel, never by message text.
