@@ -100,3 +100,9 @@ answer by itself.
 - Event-sourcing coupling: this module imports no event-sourcing toolkit and
   emits no domain events. A revoked grant is an error the consumer observes;
   recording it as a fact is the consumer's job.
+- Consumer-consolidation extras (checked against the three consumers for the
+  2026-12-26 plan, rejected there by design): error-family and advice mapping
+  inside the SDK (the SDK names the fix in the message and delegates the
+  advice), `ClientSecret` aliases and sentinel re-exports (a cmd never
+  imports this SDK), a `classifyingTokenSource` wrapper, scope constants, and
+  `LoginHint` wiring. Re-propose one only with a new consumer demand signal.
