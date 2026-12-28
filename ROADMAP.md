@@ -16,9 +16,8 @@ nothing here is a commitment until it is scoped and a consumer demands it.
   in `go-credentials-store`, not in this module.
 - **Revocation hook on the grant.** `Grant.OnRevoked func(error)`, called when
   a refresh is classified as a dead grant, so a consumer can record the fact
-  at its own boundary (an audit row, a domain event, a health signal). A
-  candidate for v0.3.0; add it when the first consumer needs more than polling
-  `GrantRevoked` on the error.
+  at its own boundary (an audit row, a domain event, a health signal). Add it
+  when the first consumer needs more than polling `GrantRevoked` on the error.
 - **Exchange-code classification.** Classify an exchange failure by Google's
   code (`invalid_grant`, `redirect_uri_mismatch`, `invalid_client`) instead of
   one `ErrExchange`; add it only when a consumer asks.
@@ -26,9 +25,11 @@ nothing here is a commitment until it is scoped and a consumer demands it.
   dead-grant page never enters the core package; if two consumers want the
   same page, it ships as a separate sub-module that only its users import. Not
   planned until a consumer asks.
-- **Status report index.** A `docs/status/README.md` convention (the pim-sync
-  pattern) once the corpus outgrows a handful of reports; two live reports do
-  not need one yet.
+- **Status report index.** ~~A `docs/status/README.md` convention (the
+  pim-sync pattern) once the corpus outgrows a handful of reports; two live
+  reports do not need one yet.~~ Shipped 2026-12-28 (eleven live reports
+  wanted it): `docs/status/README.md` lists the corpus newest first with
+  exactly one "Latest snapshot" row.
 - **Loopback UX doctrine note.** An ADR-sized note recording the loopback
   UX decisions if the non-goal prose ever needs hardening into doctrine.
 
