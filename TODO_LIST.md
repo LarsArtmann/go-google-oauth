@@ -20,3 +20,4 @@ the two archived 2026-12-27 reports (`docs/status/archived/MANIFEST.md`).
 | Q16 | erraudit upstream opt-in: stop asserting the project enforces `samber/oops` unless it is configured (repo: erraudit; 07-59 report §f 38)                              | TODO   |
 | Q26 | Annotator: place a routed verdict at the END of a multi-line prose item instead of mid-sentence (repo: docs-gates; 07-41 report §f 46, §d 4)                          | TODO   |
 | Q27 | docs-gates guard: no routed arrow may cite a removed row — the 02:49 report's arrows went stale silently when rows were closed (repo: docs-gates; 07-41 report §f 47) | TODO   |
+| Q38 | SECURITY.md: add the vulnerability-response-time commitment (the standing buildflow finding; the 2026-12-28 13-13 report f18)                                         | TODO   |

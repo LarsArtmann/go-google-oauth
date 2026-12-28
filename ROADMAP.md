@@ -38,6 +38,34 @@ nothing here is a commitment until it is scoped and a consumer demands it.
 - **Stray-paste hint constant (demand-gated).** Export the paste flow's
   stray-paste hint wording so a consumer's own retry loop can reuse it; add
   it on the first ask.
+- **Courtesy-page browser matrix script (demand-gated).** Script the six
+  firefox renders (three pages, light and dark, 390px) with size and palette
+  assertions so the render verdict is repeatable (2026-12-28 f22).
+- **Fuzz targets for ParseRedirect and refusalCause (demand-gated).** Both
+  are pure functions over untrusted strings; fuzz them when a consumer
+  signal justifies the harness (2026-12-28 f23).
+- **Multi-account / multi-token-path naming (demand-gated).** One FileStore
+  per token path today; a convention for several grants on one host
+  (2026-12-28 f29).
+- **Windows ACL semantics for the 0600 contract (demand-gated).** Check what
+  go-atomic-write maps the POSIX 0600 permission to on Windows
+  (2026-12-28 f32).
+- **BeginSignIn-only example (demand-gated).** A runnable block for
+  mint-without-run, for callers building custom flows (2026-12-28 f36).
+- **Changelog automation (demand-gated).** A release-drafter or purge script
+  so per-release sections stop being hand-cut (2026-12-28 f37).
+- **Dependency automation (demand-gated).** Dependabot or renovate for the
+  two dependencies and the golangci-lint pin (2026-12-28 f38).
+- **CodeQL step (demand-gated).** govulncheck already runs in CI; a CodeQL
+  workflow is the optional upgrade (2026-12-28 f39).
+- **License header check in CI (demand-gated).** goheader runs locally; a CI
+  step keeps it enforced (2026-12-28 f40).
+- **Tag-push release workflow (demand-gated).** Publish the GitHub Release
+  from the CHANGELOG section on tag push (2026-12-28 f41).
+- **DOMAIN_LANGUAGE drift guard (demand-gated).** Wire the fleet census
+  script as a check so glossary drift alarms (2026-12-28 f43).
+- **Nightly docs-gates cadence (demand-gated).** A scheduled run so doc
+  staleness alarms before a session opens (2026-12-28 f48).
 
 ## Decided
 
@@ -93,6 +121,9 @@ answer by itself.
 - **Mismatch status semantics.** The no-sign-in page keeps `403` (honest HTTP
   semantics) with an explanation body; decide whether `200` is the better
   answer for naive monitors.
+- **ValidateGrant v0.4 lane.** `SignInOptions.ValidateGrant func(ctx, token) error`
+  beside an `ErrGrantRejected` sentinel, the sign-in record cleared on refusal —
+  the design is named, the ruling is the owner's (the 2026-12-28 13-13 report f4).
 
 ## Deliberate non-goals
 
