@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- The status index exists: `docs/status/README.md` lists every live status
+  report newest first and carries exactly one "Latest snapshot" row, so a
+  session can find the newest snapshot without listing the directory.
 - The transport-seam correction that shipped with 0.3.0's docs is recorded
   here: the code exchange that completes a sign-in and every token refresh
   take their HTTP client from the caller's context (`oauth2.HTTPClient`),

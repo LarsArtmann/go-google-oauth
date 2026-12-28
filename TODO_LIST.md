@@ -24,7 +24,6 @@ source reports are `docs/status/2026-12-06_01-58_error-management-rework-uncommi
 | Q31 | CI: add the `art-dupl check .` step so zero-new-clones is enforced, not audited by hand (`.github/workflows/ci.yml`; 13-01 §f 18, 46; the baseline is `.art-dupl-baseline.json`) | TODO   |
 | Q32 | CI: consider a coverage-floor step (the 90% gate is run by hand today) (`.github/workflows/ci.yml`; 13-01 §f 19)                                                                 | TODO   |
 | Q33 | Synctest-based test for the paste flow's abandoned-goroutine read (coverage headroom for `readPastedLine`, `pasteflow.go:153`; 13-01 §f 34)                                      | TODO   |
-| Q34 | Add the status-index convention (`docs/status/README.md` live-reports table); the repo now holds enough live reports to want it (13-01 §f 16)                                    | TODO   |
 | Q35 | Write the plan-doc execution banner in `docs/planning/2026-12-26_13-57_SUPERB-consumer-consolidation-pareto-plan.md` pointing at the two status reports (13-01 §f 17)            | TODO   |
 | Q36 | Archive the 2026-12-27 status reports per the manifest ritual once their items land (13-01 §f 49)                                                                                | TODO   |
 | Q37 | Record the consolidation plan's rejected candidates (scope constants, error-family mapping in the SDK) as ROADMAP non-goals so they stop resurfacing (13-01 §f 28)               | TODO   |
