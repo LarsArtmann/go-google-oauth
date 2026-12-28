@@ -5,6 +5,34 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `Cause(err, sentinel)` never answers nil for a non-nil error: a join whose
+  cause element is nil is skipped in the search for the cause, so an error
+  like a hand-rolled join carrying nil beside the sentinel returns the join
+  itself, as the doc contract already promised.
+
+### Documentation
+
+- The transport-seam correction that shipped with 0.3.0's docs is recorded
+  here: the code exchange that completes a sign-in and every token refresh
+  take their HTTP client from the caller's context (`oauth2.HTTPClient`),
+  never from `Grant.HTTPClient`'s base argument, which bounds only the calls
+  the returned client makes itself.
+
+### Tests
+
+- The one-sentinel contract is pinned by a walk over every flow
+  (`sentinel_contract_test.go`): each failure carries exactly one package
+  sentinel, and the two seams that answer without one stay without one.
+- The failed-bind and failed-redirect-server branches of `RunLoopbackSignIn`
+  are tested through the unexported listen seam (the last two untested
+  `ErrLoopback` branches).
+- The paste flow's README examples and the `Cause`, `LoadGrantFile`,
+  `SaveGrantFile` examples complete the README's lockstep gate.
+
 ## [0.3.0] - 2026-12-26
 
 ### Added
