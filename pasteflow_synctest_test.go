@@ -26,9 +26,12 @@ func TestReadPastedLineAbandonedReadEnds(t *testing.T) {
 		}
 
 		returned := make(chan struct{})
+
 		var gotErr error
+
 		go func() {
 			_, gotErr = readPastedLine(ctx, read)
+
 			close(returned)
 		}()
 
@@ -36,6 +39,7 @@ func TestReadPastedLineAbandonedReadEnds(t *testing.T) {
 		cancel()
 
 		<-returned
+
 		if !errors.Is(gotErr, ErrPaste) || !errors.Is(gotErr, context.Canceled) {
 			t.Errorf("cancelled wait: err = %v, want ErrPaste beside context.Canceled", gotErr)
 		}
