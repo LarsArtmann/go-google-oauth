@@ -32,6 +32,12 @@ nothing here is a commitment until it is scoped and a consumer demands it.
   exactly one "Latest snapshot" row.
 - **Loopback UX doctrine note.** An ADR-sized note recording the loopback
   UX decisions if the non-goal prose ever needs hardening into doctrine.
+- **`FileErrorKind` String() (demand-gated).** The kind prints as an int
+  today; a `String()` method is an API addition — add it when a consumer
+  renders the kind.
+- **Stray-paste hint constant (demand-gated).** Export the paste flow's
+  stray-paste hint wording so a consumer's own retry loop can reuse it; add
+  it on the first ask.
 
 ## Decided
 
