@@ -14,6 +14,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   like a hand-rolled join carrying nil beside the sentinel returns the join
   itself, as the doc contract already promised.
 
+### Added
+
+- Release verification of v0.3.0 (2026-12-28): the annotated tag (`5214ead`)
+  is on the remote and served by the module proxy, a clean-directory
+  `go get github.com/larsartmann/go-google-oauth@v0.3.0` builds a program
+  that imports both packages and passes `go mod verify`, pkg.go.dev renders
+  both packages, and the GitHub release is published (Latest). The tag's
+  rendered README still says "fifteen" sentinels (the table below it says
+  seventeen); the fix ships with the next release.
+
 ### Documentation
 
 - The status index exists: `docs/status/README.md` lists every live status
@@ -35,6 +45,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ErrLoopback` branches).
 - The paste flow's README examples and the `Cause`, `LoadGrantFile`,
   `SaveGrantFile` examples complete the README's lockstep gate.
+- The abandoned-read contract of the paste flow is pinned by a synctest
+  bubble (`pasteflow_synctest_test.go`): a cancelled wait returns
+  `ErrPaste` beside the context error, and the read goroutine it abandons
+  ends — the bubble fails the whole test if a regression parked it.
+- CI enforces zero new clone groups (`art-dupl check .` against the
+  committed `.art-dupl-baseline.json`); the coverage floor (90%) was
+  already enforced by the coverage job.
 
 ## [0.3.0] - 2026-12-26
 
