@@ -59,7 +59,7 @@ without the command that proved it.
 
 ## d) Totally fucked up (honest)
 
-1. **I contradicted my own report and did not say so loudly.** The 07-59
+1. ~~ **I contradicted my own report and did not say so loudly.** The 07-59
    report listed "should `syncCycleExitError` carve out refused clients" as
    an **owner decision**; this session I implemented the carve-out on a
    consistency argument. The argument is sound (a refused client is
@@ -69,20 +69,20 @@ without the command that proved it.
    without a flag in the moment is exactly the habit I criticized in the
    first report. The addendum records it as done; the explicit "this was
    item 6, I am now doing it" belongs here.
-2. **The 07-59 report shipped an unverified claim**: "pim-sync F4 tests not
+2. ~~ **The 07-59 report shipped an unverified claim**: "pim-sync F4 tests not
    started" — they existed. One grep would have caught it. A status report
    that classifies work without verifying the classification is worse than
    no report; the addendum corrects it, but the error was published first.
-3. **Committed generated code from a mismatched tool version**: the templ
+3. ~~ **Committed generated code from a mismatched tool version**: the templ
    warning (generator 1123 vs library 1118) was visible in the job output
    and I proceeded anyway — 24 regenerated files are committed unreviewed.
    Investigate-or-pin should have come first.
-4. **The daemon again owns my work**: I verified clean trees but never read
+4. ~~ **The daemon again owns my work**: I verified clean trees but never read
    the commit messages the sweep produced, so this session's history
    quality (like 0.3.0's fragmented one) is unverified by its own author.
-5. **Tail-work amnesia**: README Examples were explicitly parked in the
+5. ~~ **Tail-work amnesia**: README Examples were explicitly parked in the
    session's plan and silently dropped from the executed list. The todo
-   tool had no row for them, and nothing else would have remembered.
+   tool had no row for them, and nothing else would have remembered.~~ done 2026-12-28: the tag is on the remote and the module proxy serves it; the GitHub release is published and Latest.~~ Won't implement here — InboxClean's syncCycleExitError (repo: inboxclean); the carve-out shipped there per the 07-59 addendum 3, the owner's ratification stays with InboxClean.~~ adopted as the house behaviour — ROADMAP "Decided" carries the paste flow row; the owner's ratify-or-revert stays open, re-asked in the 2026-12-28 13-13 report (g2).~~ → routed to ROADMAP Open questions, the "Success-line ownership" question.~~ Won't implement here — InboxClean's dprint config (repo: inboxclean).
 
 ## e) What to improve
 
@@ -106,51 +106,51 @@ without the command that proved it.
 3. Owner: ratify the paste record lifecycle (keep-until-completion) and stale-redirect-ends-flow.
 4. Owner: decide the success-line ownership question.
 5. Owner: decide the InboxClean `docs/spec/**`/markdown dprint exclusion (still unconfigured).
-6. Owner: pick the templ direction — bump go.mod templ to v0.3.1123 or pin the generator — then re-run `templ generate` cleanly.
-7. After the tag push: flip all three consumers from the commit pin to `v0.3.0` + `buildflow -s nix-hash-fix --fix`.
-8. Verify the proxy serves v0.3.0 (clean-dir `go get ...@v0.3.0`, `go mod verify`, pkg.go.dev renders both packages).
-9. Publish the v0.3.0 GitHub Release (0.2.0 parity).
-10. Re-run the consumer lint gates once against the tagged version to close the pseudo-version window.
-11. Review the templ-generated diffs (24 files) for unintended churn before more templ work lands on top.
-12. Add the route-level test for the refused-client sync-failure toast (pattern: `TestSyncRunNoClientToastNamesTheFix`).
-13. README Example for `RunPasteSignIn` (+ README block, the readme gate pairs them).
-14. README Examples for `LoadGrantFile`/`SaveGrantFile`.
-15. Harvest the two live status reports into TODO_LIST rows (docs-health flow).
-16. Add the status-index convention (`docs/status/README.md` live-reports table) — the repo now has enough reports to want it.
-17. Write the plan-doc execution banner pointing at the two status reports.
-18. CI: `art-dupl check` step so "zero actionable groups" stays enforced.
-19. CI: consider a coverage floor step (the 90% gate is run by hand today).
-20. v0.4 lane: `SignInOptions.ValidateGrant func(ctx, token) error` design + `ErrGrantRejected` sentinel, record cleared on refusal.
-21. Success-line decision lands in ROADMAP "Decided" once ruled.
-22. Split `filestore_test.go` (300/300) before its next edit breaks the guard.
-23. Split `guards_test.go` (300/300).
-24. Give `fileerror_test.go` (292 lines) headroom before the next FileError test.
-25. Headroom policy for the 300-line guard (a 299-line warning) — decide.
-26. Root-cause the LSP's err113 findings on `pasteflow.go:226/229` (gate passes; is the LSP using a different golangci config, or are these genuinely excluded?).
-27. Fix or justify the LSP's `unparam` finding in `filestore_test.go` (`assertWrap` text always "").
-28. Record the plan's rejected candidates (scope constants, error-family mapping in the SDK) as ROADMAP non-goals so they stop resurfacing.
-29. Fleet sweep: grep other consumer repos for pre-v0.2.0 SDK-helper copies (`sentinelCause`-style) like this effort found in InboxClean/crm.
-30. SDK: consider `String()` on `FileErrorKind` (prints as an int today; API change, post-tag).
-31. SDK: consider exporting the stray-paste hint as a reusable constant (demand-gated).
-32. SDK: CHANGELOG row for the transport-seam doc correction (docs-only, still unrecorded).
-33. SDK: README "Examples" section audit — every exported entry point pairs with a runnable block (readme gate does not require it).
-34. SDK: synctest-based test for the paste flow's abandoned-goroutine path (coverage headroom, 94.2%).
-35. SDK: `doc.go` flows subsection if a fifth flow ever arrives (paste is documented inline today).
-36. SDK: release ritual for the tag — GitHub Release, proxy check, pkg.go.dev (shared with 8/9; keep one checklist).
-37. InboxClean: track whether `auth_rejected` should page (the aggregate word `degraded` covers it fail-closed — confirm the paging consumer reads aggregates, not per-account words).
-38. InboxClean: `AuthClientRejected` also in `server_health.go`'s `/health` auth-state mapping for any surface that reads raw probe errors (verify none is left).
-39. InboxClean: web-dashboard consent page — decide whether a refused client ever reaches it and what it should say there (today: nothing; reconnect advice is deliberately absent).
-40. InboxClean: the CBOR fixture fix's lesson generalizes — sweep other `eventtest.NewEvent` uses for payloads that need explicit stamps.
-41. InboxClean: `go.work`/`go.sum` policy note in AGENTS.md (the false rationale lived only in .gitignore).
-42. pim-sync: after the tag flip, re-run the review doc's verification block (its "not verified" list shrinks to the proxy check).
-43. pim-sync: CHANGELOG [Unreleased] → release row when the tag lands.
-44. crm: after the tag flip, re-verify the byte-identical error families against the tagged version.
-45. crm: the `budgetedBase` comment and doc.go's transport note — one voice check (cross-repo wording drift).
-46. SDK: extend the dedup baseline ritual into CI (same as 18; SDK side).
-47. SDK: `courtesy.go` golden files — confirm the paste flow's refusal path renders the same declined page (unit-tested; golden check cheap).
-48. Fleet: the four repos' session state — record in each consumer's TODO_LIST that only the tag flip remains (today it lives in review docs and CHANGELOGs).
-49. Docs-health: archive both 2026-12-27 status reports per the manifest ritual once their items land.
-50. Owner question hygiene: the three open questions (tag, rulings, success line) should get one-place answers in ROADMAP "Decided" as they land.
+6. ~~ Owner: pick the templ direction — bump go.mod templ to v0.3.1123 or pin the generator — then re-run `templ generate` cleanly.
+7. ~~ After the tag push: flip all three consumers from the commit pin to `v0.3.0` + `buildflow -s nix-hash-fix --fix`.
+8. ~~ Verify the proxy serves v0.3.0 (clean-dir `go get ...@v0.3.0`, `go mod verify`, pkg.go.dev renders both packages).
+9. ~~ Publish the v0.3.0 GitHub Release (0.2.0 parity).
+10. ~~ Re-run the consumer lint gates once against the tagged version to close the pseudo-version window.
+11. ~~ Review the templ-generated diffs (24 files) for unintended churn before more templ work lands on top.
+12. ~~ Add the route-level test for the refused-client sync-failure toast (pattern: `TestSyncRunNoClientToastNamesTheFix`).
+13. ~~ README Example for `RunPasteSignIn` (+ README block, the readme gate pairs them).
+14. ~~ README Examples for `LoadGrantFile`/`SaveGrantFile`.
+15. ~~ Harvest the two live status reports into TODO_LIST rows (docs-health flow).
+16. ~~ Add the status-index convention (`docs/status/README.md` live-reports table) — the repo now has enough reports to want it.
+17. ~~ Write the plan-doc execution banner pointing at the two status reports.
+18. ~~ CI: `art-dupl check` step so "zero actionable groups" stays enforced.
+19. ~~ CI: consider a coverage floor step (the 90% gate is run by hand today).
+20. ~~ v0.4 lane: `SignInOptions.ValidateGrant func(ctx, token) error` design + `ErrGrantRejected` sentinel, record cleared on refusal.
+21. ~~ Success-line decision lands in ROADMAP "Decided" once ruled.
+22. ~~ Split `filestore_test.go` (300/300) before its next edit breaks the guard.
+23. ~~ Split `guards_test.go` (300/300).
+24. ~~ Give `fileerror_test.go` (292 lines) headroom before the next FileError test.
+25. ~~ Headroom policy for the 300-line guard (a 299-line warning) — decide.
+26. ~~ Root-cause the LSP's err113 findings on `pasteflow.go:226/229` (gate passes; is the LSP using a different golangci config, or are these genuinely excluded?).
+27. ~~ Fix or justify the LSP's `unparam` finding in `filestore_test.go` (`assertWrap` text always "").
+28. ~~ Record the plan's rejected candidates (scope constants, error-family mapping in the SDK) as ROADMAP non-goals so they stop resurfacing.
+29. ~~ Fleet sweep: grep other consumer repos for pre-v0.2.0 SDK-helper copies (`sentinelCause`-style) like this effort found in InboxClean/crm.
+30. ~~ SDK: consider `String()` on `FileErrorKind` (prints as an int today; API change, post-tag).
+31. ~~ SDK: consider exporting the stray-paste hint as a reusable constant (demand-gated).
+32. ~~ SDK: CHANGELOG row for the transport-seam doc correction (docs-only, still unrecorded).
+33. ~~ SDK: README "Examples" section audit — every exported entry point pairs with a runnable block (readme gate does not require it).
+34. ~~ SDK: synctest-based test for the paste flow's abandoned-goroutine path (coverage headroom, 94.2%).
+35. ~~ SDK: `doc.go` flows subsection if a fifth flow ever arrives (paste is documented inline today).
+36. ~~ SDK: release ritual for the tag — GitHub Release, proxy check, pkg.go.dev (shared with 8/9; keep one checklist).
+37. ~~ InboxClean: track whether `auth_rejected` should page (the aggregate word `degraded` covers it fail-closed — confirm the paging consumer reads aggregates, not per-account words).
+38. ~~ InboxClean: `AuthClientRejected` also in `server_health.go`'s `/health` auth-state mapping for any surface that reads raw probe errors (verify none is left).
+39. ~~ InboxClean: web-dashboard consent page — decide whether a refused client ever reaches it and what it should say there (today: nothing; reconnect advice is deliberately absent).
+40. ~~ InboxClean: the CBOR fixture fix's lesson generalizes — sweep other `eventtest.NewEvent` uses for payloads that need explicit stamps.
+41. ~~ InboxClean: `go.work`/`go.sum` policy note in AGENTS.md (the false rationale lived only in .gitignore).
+42. ~~ pim-sync: after the tag flip, re-run the review doc's verification block (its "not verified" list shrinks to the proxy check).
+43. ~~ pim-sync: CHANGELOG [Unreleased] → release row when the tag lands.
+44. ~~ crm: after the tag flip, re-verify the byte-identical error families against the tagged version.
+45. ~~ crm: the `budgetedBase` comment and doc.go's transport note — one voice check (cross-repo wording drift).
+46. ~~ SDK: extend the dedup baseline ritual into CI (same as 18; SDK side).
+47. ~~ SDK: `courtesy.go` golden files — confirm the paste flow's refusal path renders the same declined page (unit-tested; golden check cheap).
+48. ~~ Fleet: the four repos' session state — record in each consumer's TODO_LIST that only the tag flip remains (today it lives in review docs and CHANGELOGs).
+49. ~~ Docs-health: archive both 2026-12-27 status reports per the manifest ritual once their items land.
+50. ~~ Owner question hygiene: the three open questions (tag, rulings, success line) should get one-place answers in ROADMAP "Decided" as they land.~~ Won't implement here — the templ dependency is pim-sync's (repo: pim-sync).~~ Won't implement here — the flip belongs to the three consumers' private repos (repo: all three); carried by TODO_LIST Release, the "R5" row.~~ done 2026-12-28: the proxy serves the tag, a clean-directory go get @v0.3.0 + build + go mod verify pass, and pkg.go.dev renders both packages.~~ done 2026-12-28: published and Latest.~~ Won't implement here (repo: all three).~~ Won't implement here (repo: pim-sync).~~ Won't implement here (repo: inboxclean).~~ done 2026-12-28: ExampleClient_RunPasteSignIn + the README block; 8 blocks pair with 8 Examples.~~ done 2026-12-28: ExampleLoadGrantFile and ExampleSaveGrantFile in the same lockstep.~~ done 2026-12-28: TODO_LIST rewritten per docs-health — the completed rows deleted, the open ones carried with evidence; this batch resolved its own Q30-Q37.~~ done 2026-12-28: docs/status/README.md lists the corpus newest first with exactly one "Latest snapshot" row.~~ done 2026-12-28: the plan doc carries the Executed banner pointing at both 2026-12-27 reports.~~ done 2026-12-28: the CI dedup job runs art-dupl check . against the committed baseline.~~ done — already enforced: the CI coverage job carries the 90% floor (verified in .github/workflows/ci.yml on 2026-12-28); this row's premise was stale.~~ parked with the owner — carried by the 2026-12-28 13-13 report (f4); no code written.~~ → routed to ROADMAP Open questions, the "Success-line ownership" question.~~ done 2026-12-28: filestore_test.go 307→184 with filestore_record_test.go (132) beside it.~~ done 2026-12-28: guards_test.go 300→196 with loopback_second_redirect_test.go (119) beside it.~~ done 2026-12-28: fileerror_test.go 292→196 with fileerror_contract_test.go (112) beside it.~~ NOT-DO — the guard stays a hard 300; a 299-line warning tier adds noise without saving a split.~~ done 2026-12-28: root-caused — real findings from a pre-session daemon commit, then stale cache; an LSP restart cleared them (zero diagnostics project-wide).~~ done 2026-12-28: the always-"" text parameter was removed from assertWrap; the gate answers 0.~~ done 2026-12-28: ROADMAP "Deliberate non-goals" carries the consumer-consolidation extras row.~~ Won't implement here (repo: the consumer repos).~~ → routed to ROADMAP Ideas, the "`FileErrorKind` String() (demand-gated)" row.~~ → routed to ROADMAP Ideas, the "Stray-paste hint constant (demand-gated)" row.~~ done 2026-12-28: the CHANGELOG [Unreleased] Documentation section records it.~~ done 2026-12-28 (verified): the readme gate globs every example file and 8 blocks pair with 8 Examples; ParseRedirect, MatchesSignIn and SignInRecordPath ride inside existing blocks.~~ done 2026-12-28: pasteflow_synctest_test.go pins the abandoned-read contract in a bubble (mutation-verified).~~ NOT-DO now — the flows stay four; a flows subsection arrives with a fifth flow.~~ done 2026-12-28 (shared with 8/9): the GitHub release, the proxy check and pkg.go.dev are all verified.~~ Won't implement here (repo: inboxclean).~~ Won't implement here (repo: inboxclean).~~ Won't implement here (repo: inboxclean).~~ Won't implement here (repo: inboxclean).~~ Won't implement here (repo: inboxclean).~~ Won't implement here (repo: pim-sync).~~ Won't implement here (repo: pim-sync).~~ Won't implement here (repo: crm).~~ Won't implement here (repo: crm).~~ done 2026-12-28: the CI dedup job (same as 18).~~ NOT-DO — the paste flow renders no browser page: the courtesy pages are loopback-only and already golden-pinned; this item's premise was wrong (the 2026-12-28 13-13 report).~~ Won't implement here (repo: all three).~~ done 2026-12-28: both 2026-12-27 reports are archived under docs/status/archived/ with the manifest rows.~~ done 2026-12-28: ROADMAP "Decided" carries the shipped rulings; the open ones stay in ROADMAP "Open questions" and the 13-13 report (g1-g3).
 
 ## g) Questions for the owner
 
