@@ -119,7 +119,9 @@ page fetched. Pinned commit at report time: `2ad32c1`.
    against the tag (`buildflow -s nix-hash-fix --fix` per repo).
 2. Owner: answer g1-g3 of the 13-13 report (paste-lifecycle ratification,
    success line, v0.4 ValidateGrant lane).
-3. Q16/Q26/Q27 in the erraudit and docs-gates repos.
+3. Q16/Q26/Q27 in the erraudit and docs-gate repos → routed to TODO_LIST
+   Quality gaps, the "erraudit upstream opt-in" row, the "Annotator: place a
+   routed verdict" row, and the "docs-gates guard: no routed arrow" row.
 4. FEATURES.md VERIFY pass (stale >360h; the Cause fix, the splits, the
    synctest and CI gates are not reflected).
 5. The next release carries the tag's two cosmetic debts: the
