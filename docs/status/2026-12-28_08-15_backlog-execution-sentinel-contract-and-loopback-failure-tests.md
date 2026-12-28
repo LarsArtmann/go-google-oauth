@@ -89,11 +89,14 @@ plus the 13-01 report's SDK leftovers.
 1. Owner: push tag `v0.3.0` (R5), then flip the three consumers.
 2. Owner: ratify the two rulings the 13-01 report lists (refused-client
    carve-out; paste record keep-until-completion) — still unanswered.
-3. Owner: the `SignInOptions.ValidateGrant` v0.4 lane (13-01 §f 20).
+3. Owner: the `SignInOptions.ValidateGrant` v0.4 lane (13-01 §f 20) → routed —
+   ROADMAP Open questions (the "ValidateGrant v0.4 lane" question).
 4. Q30–Q37 as harvested into TODO_LIST (fileerror headroom, CI dedup +
    coverage gates, synctest for the abandoned read, status index,
    plan-doc banner, archive ritual, ROADMAP non-goals).
-5. Q16/Q26/Q27 stay with the erraudit and docs-gates repos.
+5. Q16/Q26/Q27 stay with the erraudit and docs-gates repos → routed to TODO_LIST
+   Quality gaps, the "erraudit upstream opt-in" row, the "Annotator: place a
+   routed verdict" row, and the "docs-gates guard: no routed arrow" row.
 6. FEATURES.md VERIFY pass (stale >336h).
 7. The empirical `unauthorized_client` check whenever a live Google client
    exists (b) — attach the answer to the AGENTS.md error-contract bullet.
@@ -102,7 +105,7 @@ plus the 13-01 report's SDK leftovers.
 9. Q33's synctest work may want `testing/synctest`'s experimental status
    re-checked first (Go 1.27).
 10. When the dedup numbers next change, re-run the inspection paragraphs
-    of Q23/Q24 rather than trusting the recorded counts.
+    of Q23/Q24 rather than trusting the recorded counts. <!-- fresh:skip: conditional standing instruction, nothing actionable today -->
 
 ## g) Questions for the owner
 
