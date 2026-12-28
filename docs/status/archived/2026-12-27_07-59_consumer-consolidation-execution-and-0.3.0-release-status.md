@@ -72,6 +72,7 @@ nothing here is claimed without the command that proved it.
   cached LSP state; an LSP restart would clear them.
 
 ## d) Totally fucked up (honest list)
+
 1. **Dispatched 4 subagents at once** — over the max-3 instruction. Caught it
    one dispatch later and stopped the least critical, but the violation
    happened because I miscounted in-flight agents.~~ done at `f5f75d6` (self-caught one dispatch later and stopped; the cap held afterwards)
@@ -112,6 +113,7 @@ nothing here is claimed without the command that proved it.
   feature, not only targeted runs per feature.
 
 ## f) Up to 50 things to do next
+
 1. ~~Owner: review and push tag `v0.3.0` (`git push origin v0.3.0`).~~ done at `0913c12` (2026-12-28; the tag is on the remote and proxy-served; the GitHub release is published and Latest)
 2. ~~Owner: ratify or revert the paste record-lifecycle ruling (keep-until-completion vs pim-sync's cleared-always).~~ → routed — ROADMAP "Decided" (the paste flow row; the owner ratify-or-revert is re-asked in the 2026-12-28 13-13 report g2)
 3. ~~Owner: ratify or revert stale-redirect-ends-the-paste-flow.~~ → routed — ROADMAP "Decided" (the paste flow row; a stale redirect consumes nothing)
@@ -162,7 +164,6 @@ nothing here is claimed without the command that proved it.
 48. ~~Fleet: the plan's rejected candidates (scope constants, error-family mapping in the SDK) — record them as decided non-goals in the SDK ROADMAP so they stop resurfacing.~~ done at `36305ab` (2026-12-28; ROADMAP "Deliberate non-goals" carries the consumer-consolidation extras row)
 49. ~~Status ritual: archive this report per the docs-health flow once its items land in TODO_LIST (this repo's `.docs-gates` conventions).~~ done at `c672051` (2026-12-28; this report is archived under docs/status/archived/ with the manifest row)
 50. ~~Update `docs/planning/2026-12-26_13-57_SUPERB-consumer-consolidation-pareto-plan.md` with an execution-status banner pointing at this report and the TODO rows.~~ done at `f16a34b` (2026-12-28; the plan doc carries the Executed banner pointing at both 2026-12-27 reports)
-
 
 ## g) Questions for the owner
 
