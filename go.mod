@@ -3,7 +3,7 @@ module github.com/larsartmann/go-google-oauth
 go 1.27
 
 require (
-	github.com/larsartmann/go-atomic-write v0.7.0
+	github.com/larsartmann/go-atomic-write v0.8.0
 	golang.org/x/oauth2 v0.38.0
 )
 
